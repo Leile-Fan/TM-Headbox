@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0e17">
+  <meta name="description" content="ANDRITZ PrimeFlow 流浆箱 交互式操作手册">
+  <title>ANDRITZ PrimeFlow 流浆箱 | 操作手册</title>
+
+  <!-- ============================================================
+       CSS 样式
+       所有颜色在 :root 中定义，修改这里即可改变整体配色
+       ============================================================ -->
+  <style>
+    /* ============================================================
+       一、CSS 变量（Design Tokens）—— 修改颜色从这里开始
+       ============================================================ */
+    :root {
+      /* --- 背景色 --- */
+      --bg-primary: #0a0e17;                 /* 主背景色 - 深蓝黑 */
+      --bg-secondary: #0d1320;               /* 次要背景 */
+      --bg-card: rgba(255, 255, 255, 0.05);  /* 卡片背景 - 半透明磨砂玻璃 */
+      --bg-card-hover: rgba(0, 212, 255, 0.08); /* 卡片悬停背景 */
+
+      /* --- 强调色 --- */
+      --accent: #00d4ff;                     /* 主强调色 - 亮青色 */
+      --accent-glow: rgba(0, 212, 255, 0.4); /* 荧光发光 */
+      --accent-dim: rgba(0, 212, 255, 0.15); /* 暗色强调（表头背景等） */
+
+      /* --- 文字色 --- */
+      --text-primary: #e0e6f0;               /* 主文字颜色 - 浅灰白 */
+      --text-secondary: #8899aa;             /* 次要文字颜色 - 蓝灰 */
+      --text-chinese: #8899aa;               /* 中文翻译文字颜色 */
+
+      /* --- 边框 --- */
+      --border: rgba(0, 212, 255, 0.2);      /* 边框颜色 - 半透明青色 */
+      --border-active: #00d4ff;              /* 激活边框 - 纯亮青色 */
+
+      /* --- 语义色 --- */
+      --danger: #ff4757;                     /* 危险/警告色 - 红色 */
+      --danger-bg: rgba(255, 71, 87, 0.08);  /* 危险背景 */
+      --danger-border: rgba(255, 71, 87, 0.3);
+      --warning: #ffa502;                    /* 注意色 - 橙色 */
+      --warning-bg: rgba(255, 165, 2, 0.08); /* 注意背景 */
+      --warning-border: rgba(255, 165, 2, 0.3);
+
+      /* --- 尺寸 --- */
+      --radius: 8px;                         /* 全局圆角 */
+      --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); /* 全局过渡 */
+
+      /* --- 字体 --- */
+      --font-mono: 'SF Mono', 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    }
+
+    /* ============================================================
+       二、全局重置与基准
+       ============================================================ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      background-color: var(--bg-primary);
+      /* 科技感微光青色网格线 */
+      background-image:
+        linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      line-height: 1.7;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* --- 滚动条美化 --- */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent-dim); }
+
+    /* ============================================================
+       三、导航栏
+       ============================================================ */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 56px; padding: 0 24px;
+      background: rgba(10, 14, 23, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar-brand {
+      display: flex; align-items: center; gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+    .navbar-brand .brand-icon { font-size: 1.3rem; }
+
+    /* --- 搜索框 --- */
+    .search-box { position: relative; }
+    .search-box input {
+      width: 280px;
+      padding: 8px 36px 8px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-family: var(--font-sans);
+      outline: none;
+      transition: var(--transition);
+    }
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .search-box input::placeholder { color: var(--text-secondary); }
+    .search-box .search-icon {
+      position: absolute; right: 12px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.9rem; pointer-events: none;
+      color: var(--text-secondary);
+    }
+
+    /* ============================================================
+       四、主容器
+       ============================================================ */
+    .main-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px 40px;
+    }
+
+    /* ============================================================
+       五、Hero 区
+       ============================================================ */
+    .hero {
+      position: relative;
+      text-align: center;
+      padding: 20px 20px 16px;
+    }
+    /* Hero 顶部光晕 */
+    .hero::before {
+      content: '';
+      position: absolute; top: -40px; left: 50%;
+      transform: translateX(-50%);
+      width: 300px; height: 120px;
+      background: radial-gradient(ellipse, rgba(0,212,255,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--accent);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .hero h1 {
+      font-family: var(--font-mono);
+      font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text-primary);
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+    .hero h1 .highlight { color: var(--accent); }
+    .hero .hero-subtitle {
+      font-size: 0.78rem;
+      font-weight: 400;
+      line-height: 1.3;
+      color: var(--text-secondary);
+      letter-spacing: 0.5px;
+    }
+    .hero .hero-manufacturer {
+      font-size: 0.68rem;
+      font-weight: 400;
+      line-height: 1.3;
+      color: var(--text-secondary);
+      opacity: 0.7;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+    }
+    /* Hero 装饰线 */
+    .hero-line {
+      width: 50px; height: 1.5px;
+      background: var(--accent);
+      margin: 10px auto 0;
+      opacity: 0.6;
+    }
+
+    /* ============================================================
+       六、面包屑导航
+       ============================================================ */
+    .breadcrumb {
+      display: flex; align-items: center; gap: 4px;
+      padding: 8px 24px;
+      font-size: 0.78rem;
+      flex-wrap: wrap;
+    }
+    .breadcrumb .crumb {
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+    .breadcrumb .crumb:hover {
+      color: var(--accent);
+      background: var(--bg-card);
+    }
+    .breadcrumb .crumb.active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .breadcrumb .crumb-sep {
+      color: var(--text-secondary);
+      font-size: 0.65rem;
+      opacity: 0.5;
+    }
+
+    /* ============================================================
+       七、卡片网格
+       ============================================================ */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    /* L2-L4 子级：单列居中 */
+    .card-grid.sub-level {
+      grid-template-columns: 1fr;
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* ============================================================
+       八、卡片组件
+       ============================================================ */
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+      /* 加载动画起始态 */
+      opacity: 0;
+      transform: translateY(20px);
+      animation: cardFadeIn 0.5s ease forwards;
+    }
+    /* 卡片左边装饰条 */
+    .card::before {
+      content: '';
+      position: absolute; left: 0; top: 12px; bottom: 12px;
+      width: 3px;
+      background: var(--accent);
+      border-radius: 0 2px 2px 0;
+      opacity: 0;
+      transition: var(--transition);
+    }
+    /* 悬停态 */
+    .card:hover {
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    .card:hover::before { opacity: 1; }
+    .card:hover .arrow { transform: translateX(3px); }
+
+    /* 激活/选中态 */
+    .card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 16px var(--accent-glow),
+                  inset 0 0 16px rgba(0,212,255,0.03);
+    }
+    .card.active::before { opacity: 1; }
+
+    /* 展开态（叶子节点点击后） */
+    .card.card-expanded {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
+      padding: 4px 0;
+      cursor: default;
+      box-shadow: none;
+      grid-column: 1 / -1;
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+    .card.card-expanded::before { display: none; }
+    .card.card-expanded:hover {
+      transform: none;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    /* 隐藏卡片（搜索不匹配） */
+    .card.hidden { display: none; }
+
+    /* 卡片内部布局 */
+    .card-header {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 4px;
+    }
+    .card-icon {
+      flex-shrink: 0;
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--accent-dim);
+      border-radius: 8px;
+      font-size: 1.1rem;
+    }
+    .card-title {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--text-primary);
+      letter-spacing: 0.5px;
+    }
+    .card-desc {
+      font-size: 0.72rem;
+      font-weight: 400;
+      line-height: 1.3;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+    .card-meta {
+      display: flex; align-items: center; gap: 8px;
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+    }
+    .card-meta .page-tag {
+      padding: 2px 6px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.62rem;
+      color: var(--accent);
+    }
+    .card .arrow {
+      position: absolute;
+      right: 16px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      transition: var(--transition);
+    }
+
+    /* 展开态下子元素调整 */
+    .card.card-expanded .card-icon {
+      width: 24px; height: 24px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+    }
+    .card.card-expanded .card-title { font-size: 0.72rem; }
+    .card.card-expanded .card-desc { font-size: 0.62rem; }
+    .card.card-expanded .card-meta,
+    .card.card-expanded .arrow { display: none; }
+
+    /* L2-L4 子级卡片样式微调 */
+    .card-grid.sub-level .card { padding: 8px 14px; }
+    .card-grid.sub-level .card-header { gap: 8px; margin-bottom: 2px; }
+    .card-grid.sub-level .card-icon {
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    .card-grid.sub-level .card-title { font-size: 0.74rem; }
+    .card-grid.sub-level .card-desc { font-size: 0.66rem; }
+    .card-grid.sub-level .card-meta { font-size: 0.6rem; }
+
+    /* ============================================================
+       九、内联详情块
+       ============================================================ */
+    .card-detail-inline {
+      grid-column: 1 / -1;
+      max-width: 720px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 0 0 20px 0;
+      margin-bottom: 8px;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .card-detail-inline.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================================================
+       十、内容元素
+       ============================================================ */
+
+    /* --- 双语对照块 --- */
+    .bilingual-block { margin-bottom: 9px; }
+    .bilingual-block .en {
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      line-height: 1.15;
+      margin-bottom: 1px;
+    }
+    .bilingual-block .zh {
+      color: var(--text-chinese);
+      font-size: 0.82rem;
+      line-height: 1.1;
+      padding-left: 8px;
+      border-left: 2px solid var(--accent-dim);
+    }
+
+    /* --- 小标题 --- */
+    .subheading {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin: 12px 0 6px;
+      letter-spacing: 0.5px;
+    }
+
+    /* --- WARNING 警告块 --- */
+    .warning-block {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-left: 3px solid var(--danger);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin: 10px 0;
+    }
+    .warning-block .alert-title {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--danger);
+      margin-bottom: 6px;
+    }
+
+    /* --- CAUTION 小心块 --- */
+    .caution-block {
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      border-left: 3px solid var(--warning);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin: 10px 0;
+    }
+    .caution-block .alert-title {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--warning);
+      margin-bottom: 6px;
+    }
+
+    /* --- DANGER 危险块 --- */
+    .danger-block {
+      background: rgba(255, 71, 87, 0.12);
+      border: 1px solid rgba(255, 71, 87, 0.4);
+      border-left: 4px solid var(--danger);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin: 10px 0;
+    }
+    .danger-block .alert-title {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--danger);
+      margin-bottom: 6px;
+    }
+
+    /* --- NOTICE 注意块 --- */
+    .note-block {
+      background: rgba(0, 212, 255, 0.06);
+      border: 1px solid rgba(0, 212, 255, 0.25);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin: 10px 0;
+    }
+    .note-block .alert-title {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    /* --- 步骤列表 --- */
+    .steps-list {
+      list-style: none;
+      counter-reset: step-counter;
+      margin: 8px 0;
+    }
+    .steps-list li {
+      counter-increment: step-counter;
+      padding-left: 28px;
+      position: relative;
+      margin-bottom: 6px;
+    }
+    .steps-list li::before {
+      content: counter(step-counter, lower-alpha) ")";
+      position: absolute; left: 0; top: 0;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--accent);
+      font-size: 0.85rem;
+    }
+
+    /* --- 无序列表 --- */
+    .dash-list { list-style: none; margin: 8px 0; }
+    .dash-list li {
+      padding-left: 16px;
+      position: relative;
+      margin-bottom: 4px;
+    }
+    .dash-list li::before {
+      content: '–';
+      position: absolute; left: 0; top: 0;
+      color: var(--accent);
+    }
+
+    /* ============================================================
+       十一、科技感表格
+       ============================================================ */
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 16px 0;
+    }
+    .tech-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    .tech-table th,
+    .tech-table td {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .tech-table th {
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+    .tech-table tr:hover td {
+      background: var(--bg-card-hover);
+    }
+    .tech-table td {
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    /* ============================================================
+       十二、图片占位符
+       ============================================================ */
+    .img-placeholder {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 40px 20px;
+      text-align: center;
+      margin: 20px 0;
+      background: rgba(0, 212, 255, 0.02);
+      transition: var(--transition);
+    }
+    .img-placeholder:hover {
+      border-color: var(--accent);
+      background: rgba(0, 212, 255, 0.04);
+    }
+    .img-placeholder .fig-icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+      opacity: 0.6;
+    }
+    .img-placeholder .fig-number {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .img-placeholder .fig-caption-en {
+      font-size: 0.85rem;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+    .img-placeholder .fig-caption-cn {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    /* --- 真实图片显示 --- */
+    .img-figure {
+      margin: 20px 0;
+      text-align: center;
+    }
+    .img-figure img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      background: var(--bg-secondary);
+    }
+    .img-figure .fig-number {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 8px;
+    }
+    .img-figure .fig-caption-en {
+      font-size: 0.85rem;
+      color: var(--text-primary);
+    }
+    .img-figure .fig-caption-cn {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    /* ============================================================
+       十三、空状态提示
+       ============================================================ */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+    }
+    .empty-state .empty-icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+    .empty-state p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    /* ============================================================
+       十四、底部留白 + 固定快捷栏
+       ============================================================ */
+    .bottom-spacer { height: 100px; }
+
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: center; gap: 8px;
+      padding: 10px 16px;
+      background: rgba(10, 14, 23, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .bottom-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 8px 14px; min-width: 56px;
+      background: transparent;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      color: var(--text-secondary);
+      font-size: 0.68rem;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+    .bottom-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--bg-card-hover);
+    }
+    .bottom-btn .bb-icon { font-size: 1.3rem; }
+
+    /* ============================================================
+       十五、动画关键帧
+       ============================================================ */
+    @keyframes cardFadeIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ============================================================
+       十六、响应式：平板/手机端 ≤768px
+       ============================================================ */
+    @media (max-width: 768px) {
+      .navbar { height: 48px; padding: 0 12px; }
+      .navbar-brand { font-size: 0.78rem; }
+      .search-box input { width: 130px; max-width: 35vw; }
+
+      .hero { padding: 16px 12px 12px; }
+      .hero h1 { font-size: 1rem; }
+
+      .card { padding: 10px 12px; }
+      .card-icon { width: 30px; height: 30px; }
+      .card-title { font-size: 0.78rem; }
+      .card-grid { gap: 6px; }
+
+      .card-detail-inline { padding: 0 0 14px 0; }
+      .bilingual-block .en { font-size: 0.8rem; }
+      .bilingual-block .zh { font-size: 0.72rem; }
+      .bilingual-block { margin-bottom: 7px; }
+
+      .breadcrumb { font-size: 0.65rem; padding: 8px 12px; }
+      .breadcrumb .crumb { font-size: 0.65rem; }
+
+      .bottom-btn { padding: 5px 8px; }
+      .bottom-spacer { height: 90px; }
+
+      .tech-table { min-width: 500px; }
+    }
+
+    /* ============================================================
+       十七、响应式：小屏手机 ≤400px
+       ============================================================ */
+    @media (max-width: 400px) {
+      .navbar-brand { font-size: 0.7rem; }
+      .navbar-brand .brand-icon { font-size: 1rem; }
+      .hero h1 { font-size: 0.95rem; }
+      .hero .hero-subtitle { font-size: 0.65rem; }
+      .card { padding: 8px 10px; }
+      .card-icon { width: 28px; height: 28px; }
+      .bottom-btn { padding: 4px 6px; font-size: 0.52rem; }
+    }
+
+    /* ============================================================
+       十八、打印样式
+       ============================================================ */
+    @media print {
+      .navbar, .bottom-bar, .search-box, .breadcrumb { display: none !important; }
+      body { background: white !important; color: black !important; }
+      .main-container { max-width: 100% !important; }
+      .card { border: 1px solid #ccc !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ============================================================
+       HTML 结构
+       ============================================================ -->
+
+  <!-- 顶部导航栏 -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <span class="brand-icon">⚙️</span>
+      <span>ANDRITZ PrimeFlow</span>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="搜索章节/关键词... Search...">
+      <span class="search-icon">🔍</span>
+    </div>
+  </nav>
+
+  <!-- 主容器 -->
+  <div class="main-container">
+    <!-- Hero 标题区 -->
+    <div class="hero">
+      <div class="hero-tag">Interactive Manual · 交互式手册</div>
+      <h1><span class="highlight">PrimeFlow</span> Headbox 流浆箱</h1>
+      <p class="hero-subtitle">Operating and Maintenance Instructions · 操作与维护说明书</p>
+      <p class="hero-manufacturer">© ANDRITZ 2026 · C&S Paper (Jiangsu) Co., Ltd. · Rev. 0</p>
+      <div class="hero-line"></div>
+    </div>
+
+    <!-- 面包屑导航 -->
+    <div class="breadcrumb" id="breadcrumb"></div>
+
+    <!-- 卡片网格 -->
+    <div class="card-grid" id="cardGrid"></div>
+
+    <!-- 内联详情区（叶子节点点击后展开的内容） -->
+    <div id="detailArea"></div>
+  </div>
+
+  <!-- 底部留白 -->
+  <div class="bottom-spacer"></div>
+
+  <!-- 底部固定快捷栏 -->
+  <footer class="bottom-bar" id="bottomBar">
+    <button class="bottom-btn" data-action="home">
+      <span class="bb-icon">🔝</span><span>首页</span>
+    </button>
+    <button class="bottom-btn" data-action="ch4-safety">
+      <span class="bb-icon">⚠️</span><span>安全规程</span>
+    </button>
+    <button class="bottom-btn" data-action="ch2">
+      <span class="bb-icon">📊</span><span>技术参数</span>
+    </button>
+    <button class="bottom-btn" data-action="ch3-components">
+      <span class="bb-icon">⚙️</span><span>部件说明</span>
+    </button>
+    <button class="bottom-btn" data-action="ch4-maintenance">
+      <span class="bb-icon">🔩</span><span>维护计划</span>
+    </button>
+  </footer>
+
+  <!-- ============================================================
+       JavaScript
+       ============================================================ -->
+  <script>
+    /* ============================================================
+     *  〇、图片配置 — 在这里指定图片路径，不填则显示占位符
+     *  用法：
+     *    1. 在 HTML 同级目录创建 images 文件夹
+     *    2. 把 PDF 导出的图片放进去（如 fig-1.png）
+     *    3. 在下方按 "fig编号": "images/文件名" 的格式填写路径
+     *    4. 刷新浏览器即可看到真实图片
+     *  示例：
+     *    'fig-1': 'images/fig-1-headbox.png',
+     *    'fig-3': 'images/fig-3-distributor.png',
+     * ============================================================ */
+    const IMG_CONFIG = {
+      'fig-1': 'images/Fig. 1Headbox 图. 1 流浆箱.jpg',
+      'fig-2': 'images/Fig. 2 Main components of the headbox 图. 2 流浆箱的主要部件.png',
+      'fig-3': 'images/Fig. 3 Distributor with supporting structure 图 3 分配器+支撑结构.png',
+      'fig-4': 'images/Fig. 4 Pivoting device 图 4 摆动装置.png',
+      'fig-5': 'images/Fig. 5 Locking device 图 5 锁定装置.png',
+      'fig-6': 'images/Fig. 6 Micro-adjusters 图. 6 微调装置.png',
+      'fig-7': 'images/Fig. 7 Outlet side 图7 出口侧.png',
+      'fig-8': 'images/Fig.8 Inlet side 图 8 入口侧.png',
+      'fig-9': 'images/Fig. 9 Headbox – Gap scale 图 9 流浆箱–唇口刻度盘.jpg',
+      'fig-10': 'images/Fig. 10 Gap measuring 图10 间隙测量.png',
+      'fig-11': 'images/Fig. 11 Adjusting device 图 11 调节装置.png',
+      'fig-12': 'images/Fig. 12 Nozzle chamber 图 12 喷嘴腔.png',
+      'fig-13': 'images/Fig. 13 Suction pipe 图 13 用于清理喷淋器的抽吸装置.jpg',
+      // Fig. 14 在 PDF 中出现了两次：功能顺序图 & 裙体图，分别配置
+      'fig-14-func': 'images/Fig. 14 Function sequence 图 14 功能 顺序.png',
+      'fig-14': 'images/Fig. 14 Apron body 图 14 裙体.png',
+      'fig-15': 'images/Fig. 15 Slice lip 图 15 浆片唇口.png',
+      'fig-16': 'images/Fig. 16 Lubrication points 图 16 润滑点.png',
+      'fig-17': 'images/Fig. 17 Raising the breast roll 图 17 提升胸辊.png',
+      'fig-18': 'images/Fig. 18 Felt changing position 图 18 毛毯变更位置.png',
+      'fig-19': 'images/Fig. 19 Cleaning and roll changing position 图 19 清理、变更辊轴的位置.png',
+      'fig-20': 'images/Fig. 20 Removing the inserts 图 20 取出插件.png',
+      'fig-21': 'images/Fig. 21 Installing the inserts 图 21 安装插件.png',
+      'fig-22': 'images/Fig. 22 Setting spindle 图. 22 设定轴杆.png',
+    };
+
+    /* ============================================================
+     *  一、操作手册数据 — const MANUAL
+     *  修改下方内容即可更新手册文字，格式说明见每个字段的中文注释
+     *  type 取值: bilingual | warning | caution | danger | notice |
+     *            table | figure | steps | list | subheading | crossref
+     * ============================================================ */
+    const MANUAL = {
+      meta: {
+        titleCn: 'ANDRITZ PrimeFlow 流浆箱',
+        titleEn: 'ANDRITZ PrimeFlow Headbox',
+        subtitleCn: '操作与维护说明书',
+        subtitleEn: 'Operating and Maintenance Instructions',
+        manufacturer: '© ANDRITZ 2026',
+        customer: 'C&S Paper (Jiangsu) Co., Ltd.',
+        orderNos: 'C-14-855551-716 TM4, C-14-855552-716 TM3',
+        year: 2025,
+        rev: '0',
+        issued: 'PTP/Liang Xiaoqing, 01.2026',
+        checked: 'PTP/Yang Kun, 03.2026',
+        totalPages: 50
+      },
+      chapters: []
+    };
+
+    /* ═══════════════════════════════════════════════════════════
+     *  第 1 章：简介  Introduction（页 5-8）
+     * ═══════════════════════════════════════════════════════════ */
+    MANUAL.chapters.push({
+      id: 'ch1', icon: '📖', title: '简介', titleEn: 'Introduction', pages: '5-8',
+      children: [
+        {
+          id: 's1-1', icon: '📌', title: '总则', titleEn: 'General', pages: '5',
+          content: [
+            { type:'bilingual', en:'This manual is part of the ANDRITZ technical documentation for the machine. It is intended to provide the operating company with the basic knowledge required for proper, safe and economical use of the equipment delivered by ANDRITZ. Observing these instructions helps avoid hazards and reduce repair and downtime costs, as well as increasing the reliability and useful life of the machines.',
+              zh:'本手册是安德里茨有限公司的设备技术文件的组成部分，本文旨在为运营公司提供恰当、安全、经济地使用安德里茨有限公司交付设备所需的基础知识。阅读这类说明书，有助于避免危害，降低修理成本和停机成本，同时提高设备的可靠性和有效使用寿命。' }
+          ]
+        },
+        {
+          id: 's1-2', icon: '👤', title: '使用', titleEn: 'Use', pages: '5-6',
+          content: [
+            { type:'bilingual', en:'This operating manual is intended for users with a knowledge of mechanical engineering and is for the exclusive use of the operating company and its personnel.',
+              zh:'本操作手册意在向用户提供机械工程方面的知识，供广大的运营公司及其人员单独使用。' },
+            { type:'bilingual', en:'Personnel entrusted with work on the machine must have read and understood these operating instructions and comply with them. This refers in particular to the following tasks:',
+              zh:'委派操作该设备的人员，应当阅读、理解并遵守这些操作说明书的内容。操作特指下列内容：' },
+            { type:'list', items:[
+              { en:'Transport', zh:'运输' },
+              { en:'Erection work, installation and start-up', zh:'装配工作、安装和启动' },
+              { en:'Handling, starting and stopping', zh:'搬运、启动和停机' },
+              { en:'Troubleshooting', zh:'故障排除' },
+              { en:'Maintenance and upkeep', zh:'维护与维修' },
+              { en:'Maintenance and disposal of process materials, cleaning of machine and the area around the machine', zh:'维护并处理工艺材料，清理设备及其周边地带' }
+            ]},
+            { type:'bilingual', en:'In particular, the following must be considered: — SAFETY Chapter — Safety instructions contained in various other chapters',
+              zh:'还应当特别注意下列内容：— 安全章节 — 其它各章节中的安全指导' },
+            { type:'subheading', en:'Target group', zh:'目标群体' },
+            { type:'subheading', en:'Supplementary instructions', zh:'补充说明' },
+            { type:'bilingual', en:'The plant operating company shall complete this manual by adding national regulations on occupational health and safety and on environmental protection, taking particular account of any special operating features.',
+              zh:'设备的运营公司应当将本国的职业健康与安全、环境保护法规纳入本手册，特别注意特殊的运营特点。' },
+            { type:'subheading', en:'Safekeeping', zh:'安全保管' },
+            { type:'bilingual', en:'Keep the entire operating manual near the place where the machine is installed and within easy reach.',
+              zh:'将整个操作手册放在设备的安装地点附近、易于获取的位置。' }
+          ]
+        },
+        {
+          id: 's1-3', icon: '📐', title: '标准与导则', titleEn: 'Standards and Guidelines', pages: '6',
+          content: [
+            { type:'bilingual', en:'The machine/plant has been built in accordance with state-of-the-art standards and the recognized safety rules.',
+              zh:'机械/设备是按照最先进的标准和公认的安全原则制造的。' },
+            { type:'bilingual', en:'The CE declaration of conformity confirms that the requirements of Machinery Directive 2006/42/EC and the corresponding standards (see CE declaration of conformity for details) have been observed.',
+              zh:'通过欧盟认证确认了此台设备符合机械指令 2006/42/EC 和相应的标准（详见符合性认证声明）。' },
+            { type:'bilingual', en:'The declaration of incorporation confirms that the safety requirements according to Annex 1 of Machinery Directive 2006/42/EC have been obeyed.',
+              zh:'通过公司声明，证明达到机械指令 2006/42/EC 附录1的安全要求。' },
+            { type:'bilingual', en:'Auxiliary electrical equipment supplied has CE marking if it falls within the scope of a directive, for example the low-voltage or EMC Directive.',
+              zh:'提供的辅助电气设备，凡是属于指令范围之内的，例如低压指令或者电磁兼容性指令，都配有CE认证标志。' }
+          ]
+        },
+        {
+          id: 's1-4', icon: '📖', title: '手册使用', titleEn: 'Use of Manual', pages: '6-7',
+          content: [
+            { type:'bilingual', en:'Chapter and section headings are printed in capitals in the body text: e.g. SAFETY',
+              zh:'在连续文本中的章节的标题用大写字母打印：例如：安全' },
+            { type:'bilingual', en:'The following pictograms are used in the operating instructions:',
+              zh:'手册采用下列象形符号：' },
+            { type:'subheading', en:'Warning signs', zh:'警告标志' },
+            { type:'bilingual', en:'Warning signs are shown with an explanation of the type of hazard. The meanings of the different safety instructions are described in the Chapter on SAFETY.',
+              zh:'警告标志配有危险类型的说明。不同等级的危险含义在《安全》章节描述。' },
+            { type:'subheading', en:'Cross-reference', zh:'交叉引用' },
+            { type:'bilingual', en:'>> Marks a cross-reference, e.g. >> SAFETY, e.g. >> ANNEX',
+              zh:'>> 标记交叉引用，例如>>安全，例如>>附录' },
+            { type:'subheading', en:'Work steps', zh:'工作步骤' },
+            { type:'bilingual', en:'Work instructions are shown in numbered lists. The work steps are numbered and must be carried out in the order specified. Lists without numbering do not require operations to be carried out in a certain order.',
+              zh:'操作说明见编号列表。作业步骤已编号，必须按照指定顺序进行作业。不带编号的清单不需要按特定顺序执行操作。' },
+            { type:'bilingual', en:'Pages: Consecutive numbering, e.g. 2/11 (Page 2 of 11). Table: Consecutive numbering, e.g. Tab. 8. Figures: Consecutive numbering, e.g. Fig. 12.',
+              zh:'页码：连续编号，例如2/11（共11页，第2页）。表：连续编号，例如表8。图：连续编号，例如图12。' },
+            { type:'bilingual', en:'The figures and graphics show the basic design of the machine. This need not necessarily correspond exactly to the version supplied. Detailed information on the equipment supplied: >> Parts lists, drawings and supplier documentation',
+              zh:'数字和图表显示了设备的基本设计。这并不一定与供货的版本完全一致。所提供设备的详细信息：>>部件清单、图纸和供应商文件' }
+          ]
+        },
+        {
+          id: 's1-5', icon: '📝', title: '保证和担保', titleEn: 'Warranty and Liability', pages: '8',
+          content: [
+            { type:'bilingual', en:'The ANDRITZ general terms of delivery and sale shall apply.',
+              zh:'在适用的安德里茨有限公司的交货和销售方面的通用条款将适用。' },
+            { type:'bilingual', en:'Guarantee and liability claims towards ANDRITZ shall become void if personal injury or material damage is caused by one or several of the following:',
+              zh:'因下列原因导致的人员受伤或材料损坏，无权对安德里茨有限公司的担保和责任提出诉讼：' },
+            { type:'list', items:[
+              { en:'Use of the machine/system for any purpose other than its designated use.', zh:'将设备或系统用于除其指定用途外的其他用途。' },
+              { en:'Non-conformity of erection work, start-up and handling of the machine/system.', zh:'设备或系统安装工作、启动和搬运不符合要求。' },
+              { en:'Non-observance of the safety instructions in the manual.', zh:'不遵守手册中的安全指导。' },
+              { en:'Non-authorized structural changes to the machine/system.', zh:'在未经批准的情况下改变设备/系统的结构。' },
+              { en:'Non-observance of the maintenance and upkeep instructions.', zh:'不遵守维护和维修说明。' }
+            ]},
+            { type:'bilingual', en:'In the event of a claim for repair under guarantee, ANDRITZ reserves the right to assess the damage to the machine/system.',
+              zh:'在保质期内请求修理设备时，安德里茨有限公司有权评估设备的损坏情况。' }
+          ]
+        },
+        {
+          id: 's1-6', icon: '📞', title: '服务地址', titleEn: 'Service Address', pages: '8',
+          content: [
+            { type:'bilingual', en:'The ANDRITZ service department is at your disposal for spare part orders, troubleshooting, as well as for extensive maintenance and repair work.',
+              zh:'安德里茨有限公司服务部门为您提供备件订购、故障排除以及广泛的维护和维修工作。' },
+            { type:'bilingual', en:'Europe (ANDRITZ AG): Tel.: +43/316-6902-0 | Fax: +43 316-6902-424 | e-mail: paper.service@andritz.com',
+              zh:'欧洲（ANDRITZ AG）：电话：+43/316-6902-0 | 传真：+43 316-6902-424 | 电子邮箱：paper.service@andritz.com' },
+            { type:'bilingual', en:'ANDRITZ (China) Ltd.: Tel.: +86 757 8296 9272 | Fax: +86 757 8210 0028 | e-mail: pulppaper-service.cn@andritz.com',
+              zh:'安德里茨（中国）有限公司：电话：+86 757 8296 9272 | 传真：+86 757 8210 0028 | 电子邮箱：pulppaper-service.cn@andritz.com' }
+          ]
+        },
+        {
+          id: 's1-7', icon: '©️', title: '版权', titleEn: 'Copyright', pages: '8',
+          content: [
+            { type:'bilingual', en:'This instruction manual is protected by copyright; all customary rights are reserved. Duplication of the instruction manual, including extracts, is only permitted with approval from ANDRITZ. Contraventions shall obligate the perpetrator to compensation for damages and may result in criminal prosecution. We reserve all rights in the event of a patent being granted, a utility model being registered or technical changes being effected without prior notice.',
+              zh:'操作说明书受版权保护；保留所有常见权力。只有在获得安德里茨有限公司授权后，方可复制本操作说明书，包括摘录。违反本规定应使违约人承担损害赔偿义务，可能造成刑事诉讼。我司保留在授权专利时，在无事先通知的情况下，进行实用新型注册或实现技术变更。' },
+            { type:'bilingual', en:'© 2026 ANDRITZ AG', zh:'© 2026 安德里茨有限公司' }
+          ]
+        }
+      ]
+    });
+
+    /* ═══════════════════════════════════════════════════════════
+     *  第 2 章：技术参数  Technical Data（页 9）
+     * ═══════════════════════════════════════════════════════════ */
+    MANUAL.chapters.push({
+      id: 'ch2', icon: '📊', title: '技术参数', titleEn: 'Technical Data', pages: '9',
+      children: [
+        {
+          id: 's2-1', icon: '📋', title: '一般数据 - 流浆箱', titleEn: 'General Data - Headbox', pages: '9',
+          content: [
+            { type:'table', title:'Technical Data / 技术参数', titleCn:'', headers:['参数 Parameter','数值 Value','单位 Unit'],
+              rows:[
+                ['Pond width / 宽度','3596','mm'],
+                ['Max. flow / 最大流量','62000','l/min'],
+                ['Design speed / 设计车速','1900','m/min'],
+                ['Max. operating speed / 最大运行车速','1650','m/min'],
+                ['Design jet velocity / 设计喷射速度','1600','m/min'],
+                ['Flow ratio / 流量范围','1:2',''],
+                ['Stock supply / 进浆口','Drive side / 传动侧',''],
+                ['No. of layers / 流浆箱层数','1',''],
+                ['Medium / 介质','Stock / 浆料',''],
+                ['Stock consistency / 上浆浓度','Approx. 0.15 – 0.30%',''],
+                ['Retention / 保留率','Approx. 50 – 80%',''],
+                ['Pulp temperature / 浆料温度','60','°C'],
+                ['Headbox weight / 流浆箱重量','approx. 14530','kg'],
+                ['Transport frame for header / 流浆箱头的运输框架','approx. 830','kg'],
+                ['Apron body / 下墙体','approx. 4510','kg'],
+                ['Slice body top / 上墙体','approx. 1486','kg'],
+                ['Compensator / 软接头','approx. 619','kg']
+              ]
+            }
+          ]
+        }
+      ]
+    });
+
+    /* ═══════════════════════════════════════════════════════════
+     *  第 3 章：描述  Description（页 10-26）
+     * ═══════════════════════════════════════════════════════════ */
+    MANUAL.chapters.push({
+      id: 'ch3', icon: '⚙️', title: '描述', titleEn: 'Description', pages: '10-26',
+      children: [
+        {
+          id: 's3-1', icon: '🎯', title: '应用领域', titleEn: 'Field of Application', pages: '10',
+          content: [
+            { type:'bilingual', en:'The headbox is used to distribute the stock suspension. The stock is to be distributed evenly over the entire machine width.',
+              zh:'流浆箱用于分布原悬液。应当将原悬液均匀地分布在设备的整个宽度上。' },
+            { type:'figure', id:'fig-1', captionEn:'Headbox', captionCn:'流浆箱' }
+          ]
+        },
+        {
+          id: 's3-2', icon: '🔧', title: '主要部件', titleEn: 'Main Components', pages: '11-23',
+          children: [
+            {
+              id: 's3-2-1', icon: '📦', title: '原悬液进料/涂布器 (1)', titleEn: 'Stock feed/Spreader (1)', pages: '13',
+              content: [
+                { type:'figure', id:'fig-2', captionEn:'Main components of the headbox', captionCn:'流浆箱的主要部件' },
+                { type:'subheading', en:'Function', zh:'功能' },
+                { type:'bilingual', en:'The distributor is used to distribute and feed the stock over the entire machine working width.',
+                  zh:'分配器馈送原悬液并将原悬液均匀分布在设备的整个宽度上。' },
+                { type:'subheading', en:'Design', zh:'设计' },
+                { type:'bilingual', en:'Welded steel structure, polished on the inside. In order to guarantee even distribution of pressure and volume, the distribution pipes (1a) have a tapered cross-section that narrows in flow direction (conical). The return flow is provided on the outlet side of the distribution pipe.',
+                  zh:'焊接钢制结构，内部抛光。为了保证压力、体积分布均匀，分配管道（1a）采用锥形截面，沿着流动方向逐渐缩小（呈锥形）。通过分配管道一侧的出口实现回流。' },
+                { type:'bilingual', en:'Expansion joints (1b) are mounted on the feed side for length compensation.',
+                  zh:'伸缩接头（1b）安装在送料端，用于容纳纵向膨胀。' },
+                { type:'figure', id:'fig-3', captionEn:'Distributor with supporting structure', captionCn:'分配器+支撑结构' }
+              ]
+            },
+            {
+              id: 's3-2-2', icon: '🔄', title: '摆动装置 (2)', titleEn: 'Pivoting Device (2)', pages: '14',
+              content: [
+                { type:'subheading', en:'Function', zh:'功能' },
+                { type:'bilingual', en:'This device is used to swing the complete headbox out for cleaning purposes and in order to change the lamella. In addition to the operating position, a further 2 positions are available:',
+                  zh:'这套装置用于摇摆流浆箱总成，用于清理、更换飘片。除工作位置以外，还有另外两个位置：' },
+                { type:'list', items:[
+                  { en:'Wire changing position', zh:'电线更换位置' },
+                  { en:'Roll changing position/cleaning position', zh:'辊轴更换位置/清理位置' }
+                ]},
+                { type:'subheading', en:'Design', zh:'设计' },
+                { type:'bilingual', en:'Pivoting device (2a) for swinging the Headbox manually. The position can be adjusted on the run using the pivoting device. For Pivoting device, see: >> SUB-SUPPLIER DOCUMENTATION',
+                  zh:'摆动装置（2a）用于摆动流浆箱。用摆动装置可以调节流浆箱的位置。摆动装置详细，请看>>分包商文件' },
+                { type:'figure', id:'fig-4', captionEn:'Pivoting device', captionCn:'摆动装置' }
+              ]
+            },
+            {
+              id: 's3-2-3', icon: '🔒', title: '锁定装置 (3)', titleEn: 'Locking Device (3)', pages: '15',
+              content: [
+                { type:'subheading', en:'Function', zh:'功能' },
+                { type:'bilingual', en:'The locking device is used to hold the entire headbox in the desired position.',
+                  zh:'锁定装置用于将整个流浆箱固定在期望位置。' },
+                { type:'subheading', en:'Design', zh:'设计' },
+                { type:'bilingual', en:'The Welding structure of stop device supports the whole Headbox. It can be adjusted in horizontal position, integrate pivoting adjusting ability for Header.',
+                  zh:'停止装置的焊接结构支撑整个流浆箱。它可以在水平位置调整，旋转调整流浆箱的能力。' },
+                { type:'figure', id:'fig-5', captionEn:'Locking device', captionCn:'锁定装置' }
+              ]
+            },
+            {
+              id: 's3-2-4', icon: '🎚️', title: '微调装置 (4)', titleEn: 'Micro-adjusters (4)', pages: '16',
+              content: [
+                { type:'subheading', en:'Function', zh:'功能' },
+                { type:'bilingual', en:'The micro-adjusters can be used to make manual readjustments to local unevenness in the slice gap over the entire working width. This is achieved by making corrections to the vertical position of the slice lip.',
+                  zh:'微调装置可以通过手动调节方式让浆片均匀分布在整个作业宽度上。将浆片唇缘调整到正确的垂直位置即可实现这个功能。' },
+                { type:'subheading', en:'Design', zh:'设计' },
+                { type:'bilingual', en:'The threaded spindles (4a) arranged at equal distances over the working width are set with zero backlash. Each spindle can be set individually by means of an adjusting screw (4b) with an appropriate scale (4c). The stop screw (4e) prevents the pointer (4d) from overrunning. The position of the pointer (4d) is set by the manufacturer and secured by means of a threaded pin (4f). The threaded pin (4f) must not be removed!',
+                  zh:'螺杆（4a）等距分布在整个作业宽度上，反冲设定为零。可以通过螺钉（4b）和相应的刻度盘（4c）单独调节轴杆。止动螺钉（4e）防止指针过度。指针（4d）的位置由厂家和用户自行设置用螺纹销（4f）固定。螺纹销（4f）不能拆卸！' },
+                { type:'figure', id:'fig-6', captionEn:'Micro-adjusters', captionCn:'微调装置' },
+                { type:'notice', en:'Deformations due to wrong adjustments — Danger of permanent deformation of the slice lip.',
+                  zh:'调节不当导致的变形 — 浆片唇缘有发生永久变形的危险。',
+                  items:[
+                    { en:'The following maximum differences in the adjusting path must be observed:', zh:'应当遵守下列最大调节差异：' },
+                    { en:'From spindle to spindle: 0.25 mm', zh:'从轴杆到轴杆：0.25毫米' },
+                    { en:'over the entire width: 0.5 mm', zh:'跨越整个宽度：0.5 毫米' }
+                  ]}
+              ]
+            },
+            {
+              id: 's3-2-5', icon: '🔀', title: '阶梯扩散器 (5)', titleEn: 'Step Diffuser Block (5)', pages: '17',
+              content: [
+                { type:'subheading', en:'Function', zh:'功能' },
+                { type:'bilingual', en:'In the step diffuser block, turbulence energy is applied to the stock by increasing the cross-section of the diffuser tubes (5a). This is why the diffuser block is also referred to as the "turbulence block" or "turbulence generator".',
+                  zh:'增加扩散管（5a）的截面积，将紊流能量施加在阶梯扩散器上。这也是扩散器称作"紊流块"、"紊流发生器"的原因。' },
+                { type:'subheading', en:'Design', zh:'设计' },
+                { type:'bilingual', en:'Welded structure with individual diffuser tubes mounted in an offset arrangement one above the other and secured in perforated plates (5b). Plastic bushes (5c) are inserted from the inlet side. These can be replaced if operating conditions change. The tubes have a round cross-section at the inlet and a pentagonal cross-section at the outlet.',
+                  zh:'焊接结构配备相对安装的扩散管，用穿孔板固定。塑料套管（5c）从入口侧插入。如果工作条件变更，可以更换套管。入口处的套管截面为圆形，出口处的截面为五边形。' },
+                { type:'figure', id:'fig-7', captionEn:'Outlet side', captionCn:'出口侧' },
+                { type:'figure', id:'fig-8', captionEn:'Inlet side', captionCn:'入口侧' }
+              ]
+            },
+            {
+              id: 's3-2-6', icon: '📏', title: '指示装置 (6)', titleEn: 'Indicating Device (6)', pages: '18',
+              content: [
+                { type:'subheading', en:'Function', zh:'功能' },
+                { type:'bilingual', en:'Indicates the slice gap.', zh:'显示浆片唇口。' },
+                { type:'subheading', en:'Design', zh:'设计' },
+                { type:'bilingual', en:'The indicator has a connection to the eccentric shaft and rotates with the shaft. The scale is calibrated to show the actual slice opening.',
+                  zh:'该指示器与偏心轴连接，随偏心轴转动，刻度被校准以显示实际的切片开口。' },
+                { type:'figure', id:'fig-9', captionEn:'Headbox – Gap scale', captionCn:'流浆箱 – 唇口刻度盘' }
+              ]
+            },
+            {
+              id: 's3-2-7', icon: '📐', title: '间隙测量 (7)', titleEn: 'Gap Measuring (7)', pages: '19',
+              content: [
+                { type:'subheading', en:'Function', zh:'功能' },
+                { type:'bilingual', en:'Gap measuring where the stock is discharged from the nozzle.',
+                  zh:'清空喷嘴中的物料之后，测量唇口。' },
+                { type:'subheading', en:'Design', zh:'设计' },
+                { type:'bilingual', en:'A profiled plate (7b) that fits around the linear transducer (7c) and is fixed to a bearing support on the front wall (7a). The change in position of the transducer relative to the plate is displayed as the slice opening.',
+                  zh:'一种适合于线性传感器（7c）周围的压型板（7b）固定在前墙（7a）上的轴承支架上。传感器相对于板的位置变化显示为切片开口。' },
+                { type:'bilingual', en:'Linear position encoder: >> SUPPLIER DOCUMENTATION', zh:'线性位置编码器：>>供应商文件' },
+                { type:'figure', id:'fig-10', captionEn:'Gap measuring', captionCn:'间隙测量' }
+              ]
+            },
+            {
+              id: 's3-2-8', icon: '⚡', title: '调节装置 (8)', titleEn: 'Adjusting Device (8)', pages: '20',
+              content: [
+                { type:'subheading', en:'Function', zh:'功能' },
+                { type:'bilingual', en:'The slice body is adjusted using the adjusting device, thus the height of the slice gap is set over the entire working width. The eccentricity of the eccentric shaft prevents damage to the headbox by means of maximum deflection.',
+                  zh:'利用调节装置调整浆片体，在整个作业宽度上调整浆片高度。偏心轴的偏心防止轴在最大偏转下破坏流浆箱。' },
+                { type:'subheading', en:'Design', zh:'设计' },
+                { type:'bilingual', en:'The slice lip (11) is connected via swivel joints (8a) and an eccentric shaft (8b) to the diffuser block. The eccentric shaft is rotated via actuator drives (8c) and planetary gears (8d). The top slice body is raised or lowered via the eccentric shaft. The slice gap is adjusted by the tilting movement of the slice body (X).',
+                  zh:'通过回转接头（8a）和偏心轴（8b）将浆片唇缘（11）接入扩散器。偏心轴在执行器（8c）和行星齿轮（8d）的驱动下旋转。浆片体顶部借助偏心轴升降。通过浆片体（X）的倾斜运动调整浆片唇口。' },
+                { type:'bilingual', en:'Planetary gear and servo drives: >> SUPPLIER DOCUMENTATION', zh:'行星齿轮和伺服驱动装置：>>供应商文件' },
+                { type:'figure', id:'fig-11', captionEn:'Adjusting device', captionCn:'调节装置' }
+              ]
+            },
+            {
+              id: 's3-2-9', icon: '💨', title: '喷嘴腔 (9)', titleEn: 'Nozzle Chamber (9)', pages: '21',
+              content: [
+                { type:'subheading', en:'Function', zh:'功能' },
+                { type:'bilingual', en:'In the nozzle chamber, the individual stock flows from the step diffuser block (6) are merged to a single flow and homogenized. This is where the pressure energy is converted into speed energy.',
+                  zh:'喷嘴腔内的物料穿过阶梯扩散器（6）形成均匀的单个流体。压力能在这里转换成速度能。' },
+                { type:'subheading', en:'Design', zh:'设计' },
+                { type:'bilingual', en:'The nozzle chamber is formed by the slice lip (11) and the apron lip (12), the turbulence block (5), the pond sides (9a). In the nozzle chamber the cross-sectional area is narrowed continuously by the slice lip (11) and the apron lip (12). The slice gap is set using the adjusting device (8).',
+                  zh:'喷嘴腔由浆片唇缘（11）、裙缘（12）、扩散器（5）、侧板（9a）构成。喷嘴腔的横截面积在浆片唇缘（11）、裙缘（12）的作用下逐渐缩小。可以将浆片唇口用作微调装置（8）。' },
+                { type:'subheading', en:'Pressure measurement', zh:'测量压力' },
+                { type:'bilingual', en:'The pressure is measured on the operator-side nozzle wall for measuring the differential pressure. Measuring transducers are connected to a differential pressure transmitter via capillary pipes and determine the differential pressure in the nozzle between the individual layers. A very small amount of water flows continuously from the transmitter into the nozzle chamber so that the measuring membrane does not become clogged with fibers. This pipe is laid on an incline so that no air bubbles can form as this would falsify the measurement.',
+                  zh:'在操作侧的喷嘴壁上测量压力，用于测量压差。测量转换器通过空管连接压差变送器，测定喷嘴内部各层之间的压差。有极少量的水从变送器连续流入喷嘴腔，防止纤维堵塞膜片。这条管道倾斜铺设以免产生气泡、干扰测量。' },
+                { type:'figure', id:'fig-12', captionEn:'Nozzle chamber', captionCn:'喷嘴腔' }
+              ]
+            },
+            {
+              id: 's3-2-10', icon: '📋', title: '浆片和裙缘 (11, 12)', titleEn: 'Slice and Apron Lips (11, 12)', pages: '22',
+              content: [
+                { type:'subheading', en:'Function', zh:'功能' },
+                { type:'bilingual', en:'The slice and apron lips together with the lamella element (if two layer headbox) form the nozzle chamber of the headbox.',
+                  zh:'浆片、裙缘元件一起构成流浆箱的喷嘴腔。' },
+                { type:'subheading', en:'Design', zh:'设计' },
+                { type:'bilingual', en:'The slice bodies are deflection-resistant, stainless steel welded structures. The slice and apron lips are bolted to them. Each of the slice bodies are supported in a hinged strip.',
+                  zh:'浆片体采用不易扭曲的不锈钢焊接结构。通过螺栓固定浆片和裙缘。浆片体都支撑在铰链固定的钢板上。' }
+              ]
+            },
+            {
+              id: 's3-2-11', icon: '💧', title: '抽吸装置 (15)', titleEn: 'Suction Pipe (15)', pages: '23',
+              content: [
+                { type:'subheading', en:'Function', zh:'功能' },
+                { type:'bilingual', en:'Extracting shower water from the cleaning shower by suction.',
+                  zh:'通过抽吸作用抽水，清理喷淋器。' },
+                { type:'subheading', en:'Design', zh:'设计' },
+                { type:'bilingual', en:'Welded stainless steel structure.', zh:'不锈钢焊接结构。' },
+                { type:'figure', id:'fig-13', captionEn:'Suction pipe', captionCn:'用于清理喷淋器的抽吸装置' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 's3-3', icon: '🔬', title: '技术描述', titleEn: 'Technological Description', pages: '24-26',
+          children: [
+            {
+              id: 's3-3-0', icon: '📝', title: '概述', titleEn: 'Overview', pages: '24',
+              content: [
+                { type:'bilingual', en:'The headbox receives the stock at a defined consistency from the approach system and feeds it to the wire section spread evenly over the entire wire width and at a constant consistency.',
+                  zh:'流浆箱按照规定的浓稠度接受接近系统的物料，以恒定的浓稠度将物料送入网部并均匀摊开在整个宽度上。' },
+                { type:'bilingual', en:'The headbox also has considerable influence on the sheet quality. Uneven flow is eliminated in the headbox and turbulence is generated to prevent the fibers from fully flocculating and to destroy the existing flocs. This ensures that an even basis weight and uniform consistency are achieved over the entire working width of the wire section.',
+                  zh:'流浆箱也会影响纸张的质量。流浆箱保证流量均匀，产生紊流以防止纤维完全絮凝，消除纸浆中的团块，从而在网部的整个作业宽度上保证均匀的基本重量和统一的浓稠度。' },
+                { type:'bilingual', en:'If the stock coming from the headbox does not have an even basis weight and/or profile, this will result in thinner patches forming in the web, which can lead to web breaks and poor quality of paper.',
+                  zh:'如果流浆箱输出的物料的外形和基本重量不够均匀，会导致网部的纸张变薄，降低纸张的质量甚至导致纸张破裂。' },
+                { type:'figure', id:'fig-14-func', captionEn:'Function sequence', captionCn:'功能顺序' }
+              ]
+            },
+            {
+              id: 's3-3-1', icon: '📥', title: '原悬液进料，入口 (A)', titleEn: 'Stock feed, inlet (A)', pages: '25',
+              content: [
+                { type:'bilingual', en:'The inlet is designed as a cross-flow distributor and deflects the stock through 90° towards the distribution slot. The distribution slot extends over the entire working width and feeds stock suspension to the diffuser block. To guarantee an even distribution of pressure and quantities, the inlet is linear in shape with a narrowing cross-section (conical).',
+                  zh:'入口用作错流分配器，将物料向着分配槽口偏转90°。分配槽口延伸到整个作业宽度，将原悬液送入扩散器。为了保证压力和数量的均匀分布，入口横截面的形状呈线性缩小（锥形）。' }
+              ]
+            },
+            {
+              id: 's3-3-2', icon: '🔀', title: '扩散器 (D)', titleEn: 'Diffuser block (D)', pages: '25',
+              content: [
+                { type:'bilingual', en:'The stock suspension pressed through the distribution slot enters the diffuser block, which is made up of many individual thin tubes. As a result, the stock suspension is guided in a defined direction and obtains a desired degree of turbulence, which is necessary to tear apart any fiber bundles. The ends of the diffuser tubes are pentagonal in order to obtain even flow into the nozzle chamber.',
+                  zh:'原悬液通过分配槽口进入扩散器，滑块由若干独立的细管构成。于是原悬液被引导到规定的方向，形成规定程度的紊流，防止纤维束分离。扩散管的两端为五边形以保证物料均匀流入喷嘴腔。' }
+              ]
+            },
+            {
+              id: 's3-3-3', icon: '💨', title: '喷嘴腔 (E)', titleEn: 'Nozzle chamber (E)', pages: '25',
+              content: [
+                { type:'bilingual', en:'In the nozzle chamber the pressure energy of the stock suspension is converted into the desired machine speed. The pressure differential between nozzle inlet and outlet and the geometry of the nozzle chamber are important criteria in obtaining an even jet speed.',
+                  zh:'原悬液的压力能在喷嘴腔中转换成期望的机械速度。喷嘴入口与出口之间的压差，喷嘴腔的几何形状，都是获得均匀喷射速度的重要参数。' }
+              ]
+            },
+            {
+              id: 's3-3-4', icon: '📤', title: '物料分配 (F)', titleEn: 'Stock distribution (F)', pages: '25',
+              content: [
+                { type:'bilingual', en:'The stock is spread onto the wire at the slice gap. The lamella is secured to the front end of the partition wall. It is a wear part and can be replaced. In order to avoid deformation, the differential pressure between the nozzle chambers should not exceed a maximum of 0.5 bar.',
+                  zh:'物料通过浆片唇口喷入网站。飘片安装在隔断壁前端。飘片是耐磨零件，可以更换。喷嘴腔之间的压差不得超过0.5 bar的最大值以免发生变形。' }
+              ]
+            },
+            {
+              id: 's3-3-5', icon: '🔄', title: '成型辊 (G)', titleEn: 'Forming roll (G)', pages: '25',
+              content: [
+                { type:'bilingual', en:'This roll is used to form the stock suspension into a web. The pulp suspension is fed through the headbox into the gap between the wires at the forming roll. The wire is deflected there, and the excess water is discharged through the wire. Steel structure with rubber coating.',
+                  zh:'成型辊用于将纸浆悬浮液成型为纸幅。纸浆悬浮液通过流浆箱送入成型辊处网间的间隙。网子在那里偏转，多余的水通过网子排出。钢结构覆橡胶涂层。' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 's3-4', icon: '🌡️', title: '工作条件', titleEn: 'Operating Conditions', pages: '26',
+          content: [
+            { type:'subheading', en:'Quality', zh:'质量' },
+            { type:'bilingual', en:'In addition to even stock feed in terms of composition, pressure and quantity, the overall geometry of the hydraulic section up to the stock discharge at the end of the nozzles is an important criteria for good paper quality.',
+              zh:'液压部从物料排放到喷嘴末端的整体形状，是保证物料成份、压力和数量均匀的重要因素，会严重影响纸张的质量。' },
+            { type:'bilingual', en:'The following parameters are important here:',
+              zh:'下文列举了若干重要参数：' },
+            { type:'list', items:[
+              { en:'Shape of the cross-flow distributor', zh:'错流分配器的形状' },
+              { en:'Cross-section, shape and length of the diffuser block', zh:'扩散器的形状、长度和截面' },
+              { en:'Cross-section conditions in the nozzle chamber', zh:'喷嘴腔的截面条件' },
+              { en:'Geometry of the suspension jet to the forming and breast roll', zh:'成形辊和胸辊的悬浮喷头的几何形状' }
+            ]}
+          ]
+        }
+      ]
+    });
+    /* ═══════════════════════════════════════════════════════════
+     *  第 4 章：维护  Maintenance（页 27-50）
+     * ═══════════════════════════════════════════════════════════ */
+    MANUAL.chapters.push({
+      id: 'ch4', icon: '🔩', title: '维护', titleEn: 'Maintenance', pages: '27-50',
+      children: [
+        {
+          id: 's4-1', icon: '📌', title: '总则', titleEn: 'General', pages: '27',
+          content: [
+            { type:'bilingual', en:'This chapter describes the maintenance and upkeep, which are the responsibility of the operating company.',
+              zh:'本章对由运营公司负责的维护和保养作了描述。' },
+            { type:'bilingual', en:'The ANDRITZ service department is at your disposal for troubleshooting, as well as for extensive maintenance and repair work. >> Service address [} 8]',
+              zh:'安德里茨有限公司服务部负责帮助您进行故障排除以及各种维护和维修工作。>> 服务地址 [} 8]' }
+          ]
+        },
+        {
+          id: 's4-2', icon: '⚠️', title: '安全条例', titleEn: 'Safety Regulations', pages: '27-28',
+          children: [
+            {
+              id: 's4-2-0', icon: '🛡️', title: '基本安全条例', titleEn: 'General Safety Regulations', pages: '27-28',
+              content: [
+                { type:'bilingual', en:'All applicable accident prevention rules must be observed.',
+                  zh:'应当遵守各项事故预防规定。' },
+                { type:'bilingual', en:'Sufficient space for maintenance work must be included right away in the arrangement planning.',
+                  zh:'当规划车间布局时，必须包括足够的维护作业空间。' },
+                { type:'bilingual', en:'Do not exceed permissible crane loads and weights on lifting gear and ropes/shackles. Secure loads against falling from a height.',
+                  zh:'不要超过起重机和钢丝绳/吊具允许的起重载荷和重量。固定载荷，防止其从高处坠落。' },
+                { type:'warning', en:'Do not step or walk below suspended loads! Standing below suspended loads can be fatal and is thus strictly forbidden!',
+                  zh:'不要在悬吊的负荷下走动！站在悬吊的负荷下是非常危险的，因而严格禁止！' },
+                { type:'bilingual', en:'The machine must be thoroughly cleaned before carrying out any maintenance work.',
+                  zh:'进行任何维护作业前，必须将设备清空，并彻底清洁。' },
+                { type:'bilingual', en:'Maintenance and service work may only be performed when the machine is shut down securely.',
+                  zh:'只能在设备安全停机之后实施维护、保养作业。' },
+                { type:'bilingual', en:'After completion of maintenance work, all required safety devices must be mounted again.',
+                  zh:'维修工作完成后，必须重新安装所有必需的安全装置。' },
+                { type:'bilingual', en:'The energy supply to all drives must be disconnected securely before beginning any maintenance and service work. This can be achieved with a maintenance switch, lockable racks in the MCC, or with other suitable measures that comply with the safety regulations.',
+                  zh:'在开始任何维护和服务作业前，必须安全断开所有驱动机的能源供应。这项措施可以使用能够锁定的维护开关、MCC的可锁定支架实现，或者按照相关安全条例的要求，采取各种适当措施。' },
+                { type:'bilingual', en:'The operating company shall ensure that adequate lighting is provided (with extra-low voltage bulbs) during service and maintenance work.',
+                  zh:'运营公司应确保在服务和维修工作期间，提供足够的照明（超低电压灯泡）。' },
+                { type:'bilingual', en:'Maintenance and service work must be carried out by specially trained, skilled personnel only.',
+                  zh:'维修和保养必须由受过专门训练的熟练人员来完成。' },
+                { type:'bilingual', en:'All work on the electrical equipment, without exception, must be carried out by skilled electricians.',
+                  zh:'电气设备的所有作业毫无例外，必须由熟练的电工进行。' },
+                { type:'bilingual', en:'Personal safety equipment must be worn when working (>> Personal protective apparel).',
+                  zh:'作业时必须穿戴个人安全装备。（>>个人防护装备）' },
+                { type:'bilingual', en:'In general, welding work is only permitted after consulting ANDRITZ. The relevant safety regulations must be observed for welding work.',
+                  zh:'通常情况下，只有在咨询安德里茨有限公司后，才能批准焊接作业。焊接作业应当遵守相关的安全条例。' }
+              ]
+            },
+            {
+              id: 's4-2-1', icon: '🚿', title: '喷淋器', titleEn: 'Showers', pages: '28',
+              content: [
+                { type:'caution', en:'Liquids splashing out of the showers',
+                  zh:'喷淋器溅出的液体',
+                  items:[
+                    { en:'Wear your personal protective equipment!', zh:'穿戴个人防护装备！' },
+                    { en:'Do not put your hand into the machine!', zh:'切勿将手伸入机械设备！' }
+                  ]}
+              ]
+            },
+            {
+              id: 's4-2-2', icon: '🔪', title: '刮刀的维护工作', titleEn: 'Maintenance work at doctors', pages: '28',
+              content: [
+                { type:'caution', en:'Danger of crushing and injury — Crushing and cuts on parts of the body when engaging retractable doctors and doctor beams.',
+                  zh:'夹持、受伤的危险 — 伸缩式刮刀和刮刀梁有可能夹持、切割肢体。',
+                  items:[
+                    { en:'Before performing any maintenance work, shut off the air supply using the manual valve!', zh:'开始维护作业之前，通过手动阀门切断气源！' }
+                  ]},
+                { type:'caution', en:'Cuts caused by the doctor blades — Risk of injury when changing the blade',
+                  zh:'刮刀片割伤 — 更换叶片期间有受伤的风险。',
+                  items:[
+                    { en:'Wear cut-resistant gloves when changing or setting the doctor blades!', zh:'当改变或设定刮刀片时应当佩戴防切割手套！' }
+                  ]}
+              ]
+            }
+          ]
+        },
+        {
+          id: 's4-3', icon: '🔍', title: '一般设备检查', titleEn: 'General Machine Check', pages: '29-30',
+          children: [
+            {
+              id: 's4-3-0', icon: '📋', title: '概述', titleEn: 'Overview', pages: '29',
+              content: [
+                { type:'bilingual', en:'When the machine is shut down, the inspections specified in the maintenance schedule should be performed.',
+                  zh:'设备停机之后，可以按照维护计划完成规定的检查工作。' },
+                { type:'bilingual', en:'In the course of general machine checks, all additional units should also be checked to guarantee that the entire plant functions satisfactorily. For these checks, the attached maintenance and upkeep instructions provided by the manufacturer must be observed.',
+                  zh:'一般检查过程中，还应检查各类附加装置，以确保整套设备达标运行。进行此类检查时，必须遵守制造商随机提供的维护与维修说明。' },
+                { type:'bilingual', en:'Malfunctions and inadmissible changes found during these checks must be rectified immediately.',
+                  zh:'必须立即纠正此类检查期间发现的故障与不可接受的变更。' }
+              ]
+            },
+            {
+              id: 's4-3-1', icon: '⏱️', title: '维护的时间间隔', titleEn: 'Maintenance Intervals', pages: '29',
+              content: [
+                { type:'bilingual', en:'A maintenance interval of two weeks is recommended for machines in continuous operation (24 h/day, 7 days/week). During these periods, the machine should be shut down, thoroughly cleaned, and checked for wear.',
+                  zh:'对于连续运行（24小时/天，7天/周）的设备，建议每两周进行一次维护。在这段时间内，设备应该停机、彻底清洁，并检查是否发生磨损。' },
+                { type:'bilingual', en:'Machines operating less than 24 hours a day should undergo these routine checks and be cleaned at each shutdown.',
+                  zh:'每天运行少于24小时的设备应进行这些例行检查，并在每次停机时进行清洁。' }
+              ]
+            },
+            {
+              id: 's4-3-2', icon: '✅', title: '日常检查', titleEn: 'Routine Checks', pages: '29',
+              content: [
+                { type:'table', title:'Routine Checks / 日常检查', titleCn:'', headers:['Component / 部件','Checks / 检查'],
+                  rows:[
+                    ['Pressure transmitter / 压力传送器','Check functioning. / 检查其工作。'],
+                    ['Complete headbox / 流浆箱总成','Check for leaks. / 检查泄漏。'],
+                    ['Gear unit / 齿轮装置','Check for leaks. / 检查泄漏。Check oil level. / 检查油位。']
+                  ]}
+              ]
+            },
+            {
+              id: 's4-3-3', icon: '📄', title: '纸张的质量', titleEn: 'Paper Quality', pages: '29',
+              content: [
+                { type:'bilingual', en:'Any damage or scratches, e.g. caused when cleaning the slice lip or the apron lip, may upset the cross-profile and thus, diminish the quality of the paper. The slice lip or apron lip may even have to be replaced.',
+                  zh:'清理作业导致裙缘和浆片唇缘破损、刮痕，都有可能影响截面轮廓，从而降低纸张的质量。应当更换裙缘和浆片唇缘。' },
+                { type:'bilingual', en:'Thus, please observe the following:',
+                  zh:'因此请遵守下列规定：' },
+                { type:'list', items:[
+                  { en:'All parts of the headbox must be cleaned and maintained carefully and thoroughly!', zh:'应当仔细彻底地清理、保养流浆箱的各个零件！' },
+                  { en:'Protect the slice lip and the apron lip when working in the vicinity of the nozzle chamber and the breast roll!', zh:'在喷嘴腔和胸辊附近工作时，注意保护裙缘和浆片唇缘！' }
+                ]}
+              ]
+            }
+          ]
+        },
+        {
+          id: 's4-4', icon: '📅', title: '维护计划', titleEn: 'Maintenance Schedule', pages: '30',
+          content: [
+            { type:'table', title:'Tab. 1: Weekly / 表1：每周', titleCn:'', headers:['Component / 部件','Activity / 活动'],
+              rows:[
+                ['Complete headbox / 流浆箱总成','Check for leaks. / 检查泄漏。'],
+                ['Slice gap / 浆片唇口','Check that headbox is parallel to forming roll. / 检查流浆箱是否与成形辊平行。Check for wear and tear. / 检查磨损与裂纹。Check gap. / 检查唇口。']
+              ]},
+            { type:'table', title:'Tab. 2: Monthly / 表2：每月', titleCn:'', headers:['Component / 部件','Activity / 活动'],
+              rows:[
+                ['Gear unit / 齿轮装置','Check oil level / 检查油位。Check temperature / 检查温度。Check for leaks / 检查泄漏。Check for unusual noises / 检查异常噪音。'],
+                ['Servo drives / 伺服驱动装置','Check functioning. / 检查其工作。'],
+                ['Worm gear screw jacks / 涡轮螺旋千斤顶','Check functioning. / 检查其工作。'],
+                ['Pressure transmitter / 压力传送器','Check functioning. / 检查其工作。']
+              ]},
+            { type:'table', title:'Tab. 3: Annually / 表3：每年', titleCn:'', headers:['Component / 部件','Activity / 活动'],
+              rows:[
+                ['Header / 收集器','Check for leaks. / 检查泄漏。Check for wear and tear. / 检查磨损与裂纹。Clean with high pressure. / 高压清理。'],
+                ['Tube bank / 管束','Check for wear and tear. / 检查磨损与裂纹。Check functioning. / 检查其工作。Cleaning / 清理。'],
+                ['Expansion joint / 伸缩接头','Check for wear and tear. / 检查磨损与裂纹。Check functioning. / 检查其工作。Check for leaks. / 检查泄漏。']
+              ]}
+          ]
+        },
+        {
+          id: 's4-5', icon: '🔩', title: '紧固件', titleEn: 'Fasteners', pages: '31-33',
+          children: [
+            {
+              id: 's4-5-0', icon: '📐', title: '紧固件概述', titleEn: 'Fasteners Overview', pages: '31-32',
+              content: [
+                { type:'bilingual', en:'The installation data apply to standard screwed/bolted connections at the machine and should only be used if no special installation data are stated in the assembly drawings! The information in the following table applies to commercially available hexagon head and cheese head screws with metric ISO thread.',
+                  zh:'安装数据适用于设备上的标准螺纹/螺栓连接，应仅在组装图中没有说明特殊的安装数据时才能使用！在下表中的信息适用于市场上可以购买，带公称ISO螺纹的六角头和高平头螺钉。' },
+                { type:'bilingual', en:'The coefficient of friction depending on the lubrication can be found in the following table:',
+                  zh:'在下表中可以找到取决于润滑剂的摩擦系数：' },
+                { type:'table', title:'Tab. 5: Recommended lubrication and friction coefficients / 表5：推荐润滑和摩擦系数', titleCn:'', headers:['μ','Lubrication / 润滑'],
+                  rows:[
+                    ['0.1','MoS₂ (for 5.6 / 8.8 / C3-80) / A4-50 / A4-70 / A4-80'],
+                    ['0.125','dry or oiled / 干燥或上油的 (5.6 / 8.8 / C3-80)'],
+                    ['0.14','Anti-seize compounds / 防卡剂 (A4-50 / A4-70 / A4-80)']
+                  ]},
+                { type:'bilingual', en:'If the special lubricants mentioned here are not used, please follow the respective manufacturer\'s instructions.',
+                  zh:'如果没有使用这里提到的特殊润滑剂，请遵循制造商的相应说明。' },
+                { type:'bilingual', en:'Bolts and screws are manufactured in several classes of material. The heads of these screws and bolts are marked to show the strength class. Damaged or lost fasteners should only be replaced with fasteners of the same material.',
+                  zh:'螺栓和螺钉采用多种等级的材料制造。这些螺钉和螺栓的头部进行了强度等级标记。损坏或丢失的紧固件只能用相同材料的紧固件代替。' },
+                { type:'caution', en:'Incorrectly tightened screws — Incorrectly tightened screws may lead to machine damage and thus to hazardous situations for persons.',
+                  zh:'螺钉锁紧不正确 — 螺钉锁紧不正确可导致机器损坏，因而导致人员的有害状况。',
+                  items:[
+                    { en:'The installation values according to the drawings or the table must be observed!', zh:'必须遵循图纸或表格中给出的安装数值。' }
+                  ]},
+                { type:'bilingual', en:'The manufacturer\'s instructions should be observed for sub-supplies pertaining to the machine.',
+                  zh:'对于与设备有关的子耗材，应遵守制造商的说明。' }
+              ]
+            },
+            {
+              id: 's4-5-1', icon: '🔧', title: '规定的拧紧扭矩', titleEn: 'Special Tightening Torques', pages: '33',
+              content: [
+                { type:'figure', id:'fig-14', captionEn:'Apron body', captionCn:'裙体' },
+                { type:'figure', id:'fig-15', captionEn:'Slice lip', captionCn:'浆片唇口' },
+                { type:'table', title:'Tightening Torques / 拧紧扭矩', titleCn:'', headers:['Item / 项目','Designation / 名称','Tightening torque / 拧紧扭矩'],
+                  rows:[
+                    ['1','Apron body - tube bank M24 / 裙体 - 管束 M24*170','675 Nm'],
+                    ['2','Apron body - tube bank M20 / 裙体 - 管束 M20','270 Nm'],
+                    ['3','Slice lip – front screw M16*55 / 浆片唇口 - M16*55六角套头螺钉','135 Nm'],
+                    ['4','Slice lip – rear screw M20*200 / 浆片唇口 - M20*200六角套头螺钉','350 Nm']
+                  ]}
+              ]
+            }
+          ]
+        },
+        {
+          id: 's4-6', icon: '🧩', title: '备件', titleEn: 'Spare Parts', pages: '33-34',
+          content: [
+            { type:'bilingual', en:'Use only original spare parts.', zh:'只能使用原厂配件。' },
+            { type:'bilingual', en:'A list of the spare parts required for the machine can be found in the parts book. >> Parts book',
+              zh:'此台设备需要的备件清单可以在部件集锦中找到。>>部件集锦' },
+            { type:'bilingual', en:'Details on spare parts from sub-suppliers are also included in specifications from component suppliers. >> Supplier documentation',
+              zh:'由分包商供应的零部件清单也包括在零部件供应商的规格书中。>>供应商文件' }
+          ]
+        },
+        {
+          id: 's4-7', icon: '🧹', title: '清理', titleEn: 'Cleaning', pages: '35-38',
+          children: [
+            {
+              id: 's4-7-1', icon: '📋', title: '概览与重要指示', titleEn: 'Overview and Important Instructions', pages: '35-36',
+              children: [
+                {
+                  id: 's4-7-1-0', icon: '⚠️', title: '重要安全警告', titleEn: 'Important Safety Warnings', pages: '35',
+                  content: [
+                    { type:'warning', en:'Danger from the improper use of chemical cleaning agents! — Contact with the cleaning agents may cause skin damage and burning.',
+                      zh:'错误使用化学清洁剂会导致危险！— 接触清洁剂有可能导致皮肤破损、烧伤。',
+                      items:[
+                        { en:'Personal protective apparel must be worn!', zh:'应当佩戴个人防护装备！' },
+                        { en:'The safety regulations from the appropriate cleaning agent supplier must be observed!', zh:'应当遵守清洁剂供应商提供的安全条例！' }
+                      ]},
+                    { type:'notice', en:'Incorrect cleaning — Damage due to incorrect cleaning agents.',
+                      zh:'清理不当 — 错误使用清洁剂导致的破坏。',
+                      items:[
+                        { en:'Only permissible cleaning agents may be used for cleaning!', zh:'只能使用规定的清洁剂！' },
+                        { en:'For electrical machine parts prevent any ingress of water, steam or other cleaning agents!', zh:'防止设备的电气零件浸水、渗透蒸汽和各种清洁剂！' },
+                        { en:'Do not use high-pressure cleaning equipment for cleaning the surface of painted parts as this may lead to chipping in the paint coat and ultimately to corrosion!', zh:'切勿用高压力设备清理涂装表面以免涂层破损、导致腐蚀！' }
+                      ]}
+                  ]
+                },
+                {
+                  id: 's4-7-1-1', icon: '🕐', title: '时间与方法', titleEn: 'Time and Method', pages: '35',
+                  content: [
+                    { type:'bilingual', en:'When the machine is shut down, the headbox must be cleaned thoroughly so that the stock does not dry on. This prevents fermentation processes and bacteriological activity.',
+                      zh:'设备停机以后，应当彻底清理流浆箱以免物料干结。这样能够防止发酵、滋生细菌。' }
+                  ]
+                },
+                {
+                  id: 's4-7-1-2', icon: '🧽', title: '清理作业', titleEn: 'Cleaning Work', pages: '35',
+                  content: [
+                    { type:'list', items:[
+                      { en:'Flush out with fresh water and cleaning agent.', zh:'用清水和清洁剂冲洗。' },
+                      { en:'Hose down tube bank and nozzle chamber.', zh:'用软管连接管束和喷嘴腔。' },
+                      { en:'Hose down stock feed (spreader).', zh:'用软管连接输料器（涂布器）。' },
+                      { en:'Flush out entire headbox.', zh:'冲洗整个流浆箱。' }
+                    ]}
+                  ]
+                },
+                {
+                  id: 's4-7-1-3', icon: '💧', title: '工艺材料', titleEn: 'Process Materials', pages: '35',
+                  content: [
+                    { type:'bilingual', en:'Fresh water must be used to clean all parts of the machine.',
+                      zh:'应当用清水清理设备的各个部件。' }
+                  ]
+                },
+                {
+                  id: 's4-7-1-4', icon: '🧪', title: '适用的清洁剂', titleEn: 'Suitable Cleaning Agents', pages: '36',
+                  content: [
+                    { type:'bilingual', en:'The headbox should only be cleaned with the following cleaning agents:',
+                      zh:'应当用下列清洁剂清理流浆箱：' },
+                    { type:'table', title:'Tab.5: Cleaning agent / 表5：清洁剂', titleCn:'', headers:['Permitted cleaning agents / 允许使用的清洁剂','Concentration / 浓度','Temperature / 温度'],
+                      rows:[
+                        ['HCl (hydrochloric acid) / HCl（盐酸）','2-5%','up to 60°C / 最高60°C'],
+                        ['NaOH (caustic soda) / NaOH（苛性钠）','2-5%','up to 60°C / 最高60°C'],
+                        ['Sulfamic acid / 硫酸','0.45%','up to 60°C / 最高60°C']
+                      ]}
+                  ]
+                },
+                {
+                  id: 's4-7-1-5', icon: '✨', title: '清理抛光表面', titleEn: 'Clean Polished Surfaces', pages: '36',
+                  content: [
+                    { type:'bilingual', en:'Please observe the following when cleaning polished surfaces:',
+                      zh:'清理抛光表面的时候注意下列事项：' },
+                    { type:'list', items:[
+                      { en:'Do not use sharp objects!', zh:'切勿使用尖锐物体！' },
+                      { en:'Use only cleaning rags, fresh water, and permitted chemical cleaning agents!', zh:'只能使用干净的抹布、清水和允许使用的化学清洁剂！' }
+                    ]}
+                  ]
+                }
+              ]
+            },
+            {
+              id: 's4-7-2', icon: '🔧', title: '清理之前的活动', titleEn: 'Activities Before Cleaning', pages: '36',
+              content: [
+                { type:'list', items:[
+                  { en:'Shut down stock feed.', zh:'停止送料。' },
+                  { en:'Leave the water loop running for approximately 15 minutes to clean the system after the stock feed has been shut down.', zh:'停止送料之后，让水路继续运行15分钟左右，清理系统。' },
+                  { en:'Open the slice gap wide.', zh:'打开浆片唇口。' },
+                  { en:'Swing headbox and breast roll upwards.', zh:'摆动流浆箱和胸辊。' },
+                  { en:'>> SWINGING THE HEADBOX', zh:'>> 摆动流浆箱' }
+                ]}
+              ]
+            },
+            {
+              id: 's4-7-3', icon: '🚿', title: '清理管束、喷嘴腔与物料', titleEn: 'Cleaning the tube bank with nozzle chamber and stock feed', pages: '37-38',
+              content: [
+                { type:'notice', en:'Always allow the slice bodies and tube bank to cool down before cleaning or use warm water to avoid deformations. Never hose down the warm tube bank with cold water. Sudden changes in temperature can damage the headbox.',
+                  zh:'清理人员用热水清理之前，一定要让管束和浆片体冷却，防止变形。切勿将冷水软管接入高温管束。温度的突然变化有可能损坏流浆箱。' },
+                { type:'notice', en:'Never use sharp objects to clean surfaces coming into contact with the stock. Avoid damage to the nozzle chamber and tube bank. Never flush out the tube bank with pressures above 40 bar.',
+                  zh:'切勿使用尖锐物体清除表面堆积的物料。防止损坏喷嘴腔和管束。切勿用40 bar以上的压力冲洗管束。' },
+                { type:'warning', en:'Danger from the improper use of chemical cleaning agents! — Contact with the cleaning agents may cause skin damage and burning.',
+                  zh:'错误使用化学清洁剂会导致危险！— 接触清洁剂有可能导致皮肤破损、烧伤。',
+                  items:[
+                    { en:'Personal protective apparel must be worn!', zh:'应当佩戴个人防护装备！' },
+                    { en:'The safety regulations from the appropriate cleaning agent supplier must be observed!', zh:'应当遵守清洁剂供应商提供的安全条例！' }
+                  ]},
+                { type:'subheading', en:'Preparation', zh:'准备' },
+                { type:'steps', items:[
+                  { en:'Shut down the stock feed (>> ACTIVITIES BEFORE CLEANING).', zh:'停止送料（>>清理之前的活动）。' }
+                ]},
+                { type:'subheading', en:'Cleaning with fresh water or chemical agents', zh:'用清水或者化学药剂清理' },
+                { type:'steps', items:[
+                  { en:'If chemical cleaning agents are used: Add cleaning agent to the water loop. >> OVERVIEW AND IMPORTANT INFORMATION', zh:'如果使用了化学清洁剂：将清洁剂添加到水环路中。>>概览与重要信息' },
+                  { en:'Open the water loop and flush the system out for approximately 15 minutes.', zh:'打开水环路，冲洗系统15分钟左右。' },
+                  { en:'Swing the operator side and drive side covers of the pond side out of the way.', zh:'摆动到操作侧，打开侧板传动侧的盖板。' },
+                  { en:'Hose down tube bank and nozzle chamber from the outlet side with fresh water. Max. cleaning pressure for tube bank at outlet side: 40 bar', zh:'将清水软管接入管束和喷嘴腔的出口。管束出口端的最大清理压力：40 bar' },
+                  { en:'Swing the headbox and breast roll into the cleaning position (see SWINGING THE HEADBOX).', zh:'将流浆箱和胸辊摆动到清理位置（参见摆动流浆箱）。' },
+                  { en:'Hose down the tube bank with fresh water from the inlet side.', zh:'将清水软管接入管束入口。' },
+                  { en:'If necessary, clean the discharge elements of the headbox with a cleaning lance covered with a soft protection sleeve.', zh:'必要时，用柔软保护套包裹的长杆清理流浆箱的排放元件。' },
+                  { en:'Hose down the stock feed (header) with fresh water as well if necessary.', zh:'必要时将清水软管清理流浆箱中的物料。' }
+                ]}
+              ]
+            }
+          ]
+        },
+        {
+          id: 's4-8', icon: '🛢️', title: '润滑', titleEn: 'Lubrication', pages: '39-40',
+          children: [
+            {
+              id: 's4-8-0', icon: '📋', title: '润滑概述', titleEn: 'Lubrication Overview', pages: '39',
+              content: [
+                { type:'bilingual', en:'Before start-up, check whether all lubrication points, in particular the bearings and gears, have been filled with the appropriate lubricants.',
+                  zh:'在启动之前，检查所有润滑点（特别是轴承和齿轮）是否都添加了合适的润滑剂。' },
+                { type:'bilingual', en:'Details on lubrication are also included in the descriptions from component suppliers. >> Supplier documentation',
+                  zh:'关于润滑的具体规定同时还包含在组件供应商的说明中。>>供应商文件' },
+                { type:'bilingual', en:'Please also observe maintenance instructions on the maintenance signs and rating plates attached to the machine and components.',
+                  zh:'请同时遵守设备和组件上的维护标志和铭牌板上的维护说明。' },
+                { type:'notice', en:'Incorrect disposal of lubricants — Incorrect disposal of lubricants endangers our environment.',
+                  zh:'润滑剂处置错误 — 润滑剂处置错误会污染我们的环境。',
+                  items:[
+                    { en:'Collect leaking oil and dispose of properly without causing environmental pollution!', zh:'收集漏油，妥善处理，不会造成环境污染！' },
+                    { en:'Oil containing plant-based raw materials should always be collected and disposed of separately!', zh:'基于蔬菜原材料的润滑油应分开进行收集和处置！' }
+                  ]}
+              ]
+            },
+            {
+              id: 's4-8-1', icon: '📊', title: '润滑计划表', titleEn: 'Lubrication Schedule', pages: '40',
+              content: [
+                { type:'figure', id:'fig-16', captionEn:'Lubrication points', captionCn:'润滑点' },
+                { type:'table', title:'Tab. 6: Lubricating schedule / 表6：润滑计划表', titleCn:'', headers:['Item / 项目','No. / 序号','Designation / 名称','Lubricants / 润滑剂','First filling / 首次加注','Refill / 重新加注','Change / 更换'],
+                  rows:[
+                    ['1','6','Fulcrum bearing / 关节轴承','Mobilith SHC PM 460','2 g','600 h',''],
+                    ['2','1','Planetary gear / 行星齿轮','ISO-VG 680','Approx. 8 L','',''],
+                    ['3','12','Bearing-gap adjustment / 轴承-间隙调节','Mobilith SHC PM 460','1 g','600 h','']
+                  ]}
+              ]
+            }
+          ]
+        },
+        {
+          id: 's4-9', icon: '🔄', title: '摆动流浆箱', titleEn: 'Swinging the Headbox', pages: '41-47',
+          children: [
+            {
+              id: 's4-9-0', icon: '⚠️', title: '吊装警告', titleEn: 'Lifting Warnings', pages: '41',
+              content: [
+                { type:'warning', en:'Warning for Lifting with crane! The Headbox designed with moving and lifting with workshop crane. The crane loading capacity and safety status must be carefully checked for each time! The operator must be well trained!',
+                  zh:'用吊车吊装警告！流浆箱采用车间起重机移动升降设计。每次必须仔细检查起重机的装载能力和安全状态！操作员必须训练有素！' },
+                { type:'warning', en:'Warning for Multiple lifting! Lifting a load with two or more cranes or hoists on a single crane requires greater attention to planning and supervision than lifting with one crane, because the effects of the relative motion between the cranes may induce additional loadings on the cranes, the load and the lifting gear.',
+                  zh:'多次起吊警告！使用两台或两台以上的起重机或一台起重机上的起重机吊装一件货物，比使用一台起重机吊装需要更多的计划和监督，因为两台起重机之间的相对运动可能会导致起重机、货物和吊装装置上增加额外的货物。' },
+                { type:'warning', en:'The lifting lug (Pos a) status must be carefully checked before each use! The lifting lug is critical parts for lifting and machine safety!',
+                  zh:'每次使用前必须仔细检查吊耳的状态！吊耳是起重和机器安全的关键部件！' },
+                { type:'bilingual', en:'When using multiple chain hoist systems, each individual hoist unit should be rated to a capacity of at least 100% of the load.',
+                  zh:'当使用多个手动葫芦系统时，每个单独的提升单元的额定能力应至少达到负载的100%。' }
+              ]
+            },
+            {
+              id: 's4-9-1', icon: '🕹️', title: '操纵台 – 流浆箱和成形器', titleEn: 'Control panel – headbox and former', pages: '42',
+              content: [
+                { type:'bilingual', en:'>> See Control Panel.', zh:'>> 查看控制面板文件。' }
+              ]
+            },
+            {
+              id: 's4-9-2', icon: '🔓', title: '释放丝网顶部的张力', titleEn: 'Relieving the tension on the top wire', pages: '42',
+              content: [
+                { type:'bilingual', en:'Turn the key-operated switch at the control panel from "OPERATION" to "SERVICE" and relieve the tension on the tensioning roll by means of the touch panel.',
+                  zh:'将操纵台上的钥匙开关从"OPERATION（操作）"旋转到"SERVICE（服务）"，通过触摸屏释放张力辊的张力。' }
+              ]
+            },
+            {
+              id: 's4-9-3', icon: '⬆️', title: '提升胸辊', titleEn: 'Raising the breast roll', pages: '42',
+              content: [
+                { type:'steps', items:[
+                  { en:'Secure the breast roll at the lifting lugs (3) to the crane.', zh:'将吊耳(3)处的胸辊固定在起重机上。' },
+                  { en:'Detach the eye bolts (1) on the operator side and drive side and swing down.', zh:'将吊环螺栓（1）摆动到操作侧和传动侧。' },
+                  { en:'Confirm that the eye bolts have been swung down before the breast roll is run upwards electrically.', zh:'用电动机提升胸辊之前，检查吊环螺栓是否降下。' },
+                  { en:'Swing the breast roll into the "Service Position" via the touch panel and secure in position with the retention pins (2) on the operator side and drive side.', zh:'通过触摸屏将胸辊摆动到"服务位置"，用操作侧和传动侧的限位销（2）固定。' }
+                ]},
+                { type:'figure', id:'fig-17', captionEn:'Raising the breast roll', captionCn:'提升胸辊' }
+              ]
+            },
+            {
+              id: 's4-9-4', icon: '🧶', title: '摆动到毛毯更换位置', titleEn: 'Swinging into the felt changing position', pages: '43',
+              content: [
+                { type:'danger', en:'Danger of crushing when swinging the headbox — Moving machine components can create mortal danger.',
+                  zh:'流浆箱摆动期间会产生夹持危险 — 活动的设备部件会产生严重危险。',
+                  items:[
+                    { en:'Always make sure that there is no-one in the danger zone!', zh:'保证危险区内部没有人员！' }
+                  ]},
+                { type:'notice', en:'Before swinging upwards or downwards, always check whether the front part of the headbox can move freely. Risk of damage to machine or one of its components. Stop immediately if the swing movement is obstructed. Maintenance work on the headbox is only permitted when locking devices are in use.',
+                  zh:'上下摆动之前，始终检查流浆箱的前端是否可以自由移动。机械设备及其组件有可能导致危险。如果摆动受到阻碍，立即停止摆动。只能在使用锁定装置的情况下实施流浆箱的维护作业。' },
+                { type:'steps', items:[
+                  { en:'Breast roll retracted (swivelled up)', zh:'胸辊回收（向上旋转）' },
+                  { en:'Eye bolts M30 open (1*OS and 1*DS)', zh:'打开有眼螺栓 M30（1*操作侧和1*传动侧）' },
+                  { en:'Swing the headbox CW with ratchet until sidewall hits the stop bolt OS+DS', zh:'用棘轮顺时针摆动流浆箱直到侧壁碰到定位销' }
+                ]},
+                { type:'figure', id:'fig-18', captionEn:'Felt changing position', captionCn:'毛毯变更位置' }
+              ]
+            },
+            {
+              id: 's4-9-5', icon: '🧹', title: '摆动到清洁位置', titleEn: 'Swinging into the cleaning position', pages: '44-45',
+              content: [
+                { type:'danger', en:'Danger of crushing when swinging the headbox — Moving machine components can create mortal danger.',
+                  zh:'流浆箱摆动期间会产生夹持危险 — 活动的设备部件会产生严重危险。',
+                  items:[
+                    { en:'Always make sure that there is no-one in the danger zone!', zh:'保证危险区内部没有人员！' }
+                  ]},
+                { type:'notice', en:'Before swinging upwards or downwards, always check whether the front part of the headbox can move freely. Risk of damage to machine or one of its components. Stop immediately if the swing movement is obstructed.',
+                  zh:'上下摆动之前，始终检查流浆箱的前端是否可以自由移动。机械设备及其组件有可能导致危险。如果摆动受到阻碍，立即停止摆动。' },
+                { type:'danger', en:'Supports (3) are not mounted. Risk to life and limb and risk of damaging the machine or one of its components. Maintenance work on the headbox is only permitted with the safety supports mounted.',
+                  zh:'支撑（3）没有安装。机械设备或其某个组件有可能危及生命、夹持肢体。只能在安全支撑安装完毕的情况下实施流浆箱的维护作业。' },
+                { type:'steps', items:[
+                  { en:'Disconnect compensator from header: Open 8*bolt connection, squeeze compensator 5mm and rest pipe of recirculation on holding plate, loosen 20*nuts of eye bolts<10mm, screw back intermediate piece with M36 nuts 5mm, fix intermediate piece with screws M30, swing back 20*eye bolts, remove 2*taper pins', zh:'从流浆箱断开补偿器：打开8*螺栓连接，在托板上挤压补偿器5mm和再循环休息管，拧松20*螺母的带眼螺栓<10mm，用5mm的M36螺母将中间件旋回，用M30螺丝固定中间件，旋回20*有眼螺栓，移走2*锥形销' },
+                  { en:'Connect header with shackle and rope with house crane', zh:'连接流浆箱用锚和绳子的起重机' },
+                  { en:'Open header eye bolts M20 (38*over the whole width on the top and bottom)', zh:'打开流浆箱M20有眼螺栓（38*顶部整个宽度，38*底部整个宽度）' },
+                  { en:'Remove retention pins OS+DS', zh:'拆卸定位销（操作侧+传动侧）' },
+                  { en:'Lift header with house crane until the pointers align (only OS)', zh:'用起重机吊起流浆箱直到指针对齐（仅操作侧）' },
+                  { en:'Secure header with retention pins OS+DS', zh:'使用定位销保护流浆箱（操作侧+传动侧）' },
+                  { en:'Close in reverse direction', zh:'反向关闭' }
+                ]},
+                { type:'figure', id:'fig-19', captionEn:'Cleaning and roll changing position', captionCn:'清理、变更辊轴的位置' }
+              ]
+            },
+            {
+              id: 's4-9-6', icon: '🔄', title: '摆动到更换成型辊位置', titleEn: 'Swinging into the forming roll changing position', pages: '46',
+              content: [
+                { type:'danger', en:'Danger of crushing when swinging the headbox — Moving machine components can create mortal danger.',
+                  zh:'流浆箱摆动期间会产生夹持危险 — 活动的设备部件会产生严重危险。',
+                  items:[
+                    { en:'Always make sure that there is no-one in the danger zone!', zh:'保证危险区内部没有人员！' }
+                  ]},
+                { type:'notice', en:'Before swinging upwards or downwards, always check whether the front part of the headbox can move freely. Risk of damage to the machine or one of its components. Stop immediately if the swing movement is obstructed (K).',
+                  zh:'上下摆动之前，始终检查流浆箱的前端是否可以自由移动。机械设备及其部件有可能导致危险。如果摆动受到阻碍（K），立即停止摆动。' },
+                { type:'danger', en:'If the supports are not mounted (3): Risk to life and limb and risk of damaging the machine or one of its components. Maintenance work on the headbox is only permitted with the safety supports mounted.',
+                  zh:'如果未安装支架（3），存在对生命和肢体的风险及损害机器和部件风险。只有在安装了安全支架的情况下，才允许对流浆箱进行维护工作。' },
+                { type:'steps', items:[
+                  { en:'Breast roll retracted (swivelled up)', zh:'胸辊回收（向上旋转）' },
+                  { en:'Disconnect compensator', zh:'断开补偿器' },
+                  { en:'Dismount adjusting block and loosen fixing screws', zh:'拆卸调节块，松开固定螺丝' },
+                  { en:'Fix headbox with eyebolt M30-OS+DS', zh:'用有眼螺栓M30固定流浆箱（操作侧+传动侧）' },
+                  { en:'Lift complete headbox with house crane and move 575 mm in dryend direction - use 4*delivered lifting lugs JDT TP17', zh:'用起重机吊起整个流浆箱，向干部方向移动575mm - 用4个起重吊耳JDT TP17' },
+                  { en:'Fix headbox with 4 screws M20 OS+DS — Take care for cables on drive side!!!', zh:'用螺栓M20固定流浆箱（操作侧+传动侧）— 注意驱动侧的电缆！！！' }
+                ]}
+              ]
+            },
+            {
+              id: 's4-9-7', icon: '⚙️', title: '摆动到工作位置', titleEn: 'Swinging into the operating position', pages: '47',
+              content: [
+                { type:'bilingual', en:'The headbox is swung back into the operating position by performing the actions described above in reverse order. The headbox is swung down using the touch panel.',
+                  zh:'按照上文介绍的相反步骤，将流浆箱摆动到工作位置。通过触摸屏摆动流浆箱。' },
+                { type:'notice', en:'The machine may be damaged by mechanical interlocking devices when swinging downwards. The supports must be removed before swinging downwards.',
+                  zh:'向下摆动时，设备内部的锁定装置有可能损坏机械设备。向下摆动之前应当拆除支撑。' },
+                { type:'bilingual', en:'After swinging into the operating position, all screws must be swung back into position and mounted with the correct tightening torque.',
+                  zh:'摇摆动到工作位置之后，应当将全部螺钉放回原位并用正确的力矩拧紧。' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 's4-10', icon: '🔌', title: '更换插件', titleEn: 'Changing the Inserts', pages: '48-49',
+          content: [
+            { type:'subheading', en:'Preparation', zh:'准备' },
+            { type:'list', items:[
+              { en:'Clean the machine.', zh:'清理设备。' },
+              { en:'Shut down machine and secure against accidental start.', zh:'设备停机、锁定以防意外启动。' },
+              { en:'Dismount the lamellas.', zh:'拆卸飘片。' },
+              { en:'Open mixing chamber cover.', zh:'打开腔盖。' }
+            ]},
+            { type:'subheading', en:'Removing the inserts', zh:'取出插件' },
+            { type:'steps', items:[
+              { en:'Check the apron lip for damage with a top layer or a rubber mat (A).', zh:'检查裙缘的顶层和橡胶垫（A）是否受损。' },
+              { en:'Push the plastic rod (B) into the tubes (5a) of the diffuser block and knock the inserts (5c) until they come out.', zh:'将塑料棒（B）插入扩散器的管道（5a）并完全推出插件（5c）。' }
+            ]},
+            { type:'subheading', en:'Installing the inserts', zh:'安装插件' },
+            { type:'steps', items:[
+              { en:'Push the inserts (5c) into the diffuser block (5) and knock right in carefully with a rubber mallet.', zh:'将插件（5c）推入扩散器（5），用橡胶垫仔细固定。' },
+              { en:'Grind off the inserts (5c) with a belt sander (C) (grain size 240) until they are flush with the diffuser block (5).', zh:'用240号砂纸（C）打磨插件（5c），直到插件与扩散器（5）齐平。' }
+            ]},
+            { type:'figure', id:'fig-20', captionEn:'Removing the inserts', captionCn:'取出插件' },
+            { type:'figure', id:'fig-21', captionEn:'Installing the inserts', captionCn:'安装插件' }
+          ]
+        },
+        {
+          id: 's4-11', icon: '🎯', title: '设定浆片唇口', titleEn: 'Setting the Slice Lip', pages: '49-50',
+          content: [
+            { type:'caution', en:'The adjusting spindle is preset at the factory. If it is necessary to set a spindle, we recommend having this work performed by service personnel from ANDRITZ.',
+              zh:'轴杆是在工厂预先设定的。如果需要设置轴杆，建议由安德里茨有限公司的服务人员完成这项工作。' },
+            { type:'bilingual', en:'The micro-adjusters can be used to make manual readjustments to local unevenness in the slice gap over the entire working width. This is done by setting the slice lip (vertical position).',
+              zh:'微调节器可用于手动调整整个工作宽度上的上墙体唇口的局部不均匀性。这是通过设置上墙体唇口（垂直位置）来完成的。' },
+            { type:'bilingual', en:'The threaded spindles (12a) arranged at equal distances over the working width are set with zero backlash. Each spindle can be set individually by means of an adjusting screw (12b) with an appropriate scale (12c). The scale of movement can be read directly from the spindle.',
+              zh:'螺纹主轴（12a）在工作宽度上布置相等的距离，设置为零隙。每个主轴可以通过调节螺丝（12b）和适当的刻度（12c）单独设置。运动的刻度可以直接从主轴读取。' },
+            { type:'notice', en:'Deformations due to wrong adjustments — Danger of permanent deformation of the slice blade!',
+              zh:'调节不当导致的变形 — 浆片叶片永久变形的危险！',
+              items:[
+                { en:'The following maximum difference in the adjusting path must be observed:', zh:'应当遵守下列最大调节幅度：' },
+                { en:'from spindle to spindle: 0.25 mm', zh:'从轴杆到轴杆：0.25 毫米' },
+                { en:'over the entire width: 0.5 mm', zh:'整个宽度：0.5mm' }
+              ]},
+            { type:'figure', id:'fig-22', captionEn:'Setting spindle', captionCn:'设定轴杆' }
+          ]
+        }
+      ]
+    });
+
+    /* ============================================================
+     *  二、状态管理
+     * ============================================================ */
+    let navStack = [];                        // 导航路径栈，空数组 = 首页
+    let currentDetailId = null;              // 当前展开详情的叶子节点 ID
+
+    /** 根据 ID 在 MANUAL.chapters 树中查找节点 */
+    function findNodeById(id) {
+      function search(nodes) {
+        for (const node of nodes) {
+          if (node.id === id) return node;
+          if (node.children) {
+            const found = search(node.children);
+            if (found) return found;
+          }
+        }
+        return null;
+      }
+      return search(MANUAL.chapters);
+    }
+
+    /** 获取当前所在节点（navStack 最后一个，或 null=首页） */
+    function getCurrentNode() {
+      if (navStack.length === 0) return null;
+      return navStack[navStack.length - 1];
+    }
+
+    /** 获取当前节点对应的 children（需在 MANUAL 树中实时查找） */
+    function getCurrentChildren() {
+      const node = getCurrentNode();
+      if (!node) return MANUAL.chapters; // 首页显示一级章节
+      const realNode = findNodeById(node.id);
+      return realNode && realNode.children ? realNode.children : null;
+    }
+
+    /* ============================================================
+     *  三、渲染引擎 — 内容块渲染
+     * ============================================================ */
+
+    /** 渲染双语块 */
+    function renderBilingual(block) {
+      return `<div class="bilingual-block">
+        <p class="en">${block.en}</p>
+        <p class="zh">${block.zh}</p>
+      </div>`;
+    }
+
+    /** 渲染小标题 */
+    function renderSubheading(block) {
+      return `<div class="subheading">${block.en} / ${block.zh}</div>`;
+    }
+
+    /** 渲染警告块 */
+    function renderWarning(block) {
+      let itemsHtml = '';
+      if (block.items) {
+        itemsHtml = block.items.map((item, i) =>
+          `<p class="zh" style="margin-top:4px;font-size:0.82rem;">${String.fromCharCode(97+i)}) ${item.en}<br><span style="color:var(--text-chinese);">${item.zh}</span></p>`
+        ).join('');
+      }
+      return `<div class="warning-block">
+        <div class="alert-title">⚠️ WARNING / 警告</div>
+        <p class="en" style="font-size:0.85rem;margin-bottom:2px;">${block.en}</p>
+        <p class="zh" style="font-size:0.78rem;color:var(--text-chinese);">${block.zh}</p>
+        ${itemsHtml}
+      </div>`;
+    }
+
+    /** 渲染 CAUTION 块 */
+    function renderCaution(block) {
+      let itemsHtml = '';
+      if (block.items) {
+        itemsHtml = block.items.map((item, i) =>
+          `<p class="zh" style="margin-top:4px;font-size:0.82rem;">${String.fromCharCode(97+i)}) ${item.en}<br><span style="color:var(--text-chinese);">${item.zh}</span></p>`
+        ).join('');
+      }
+      return `<div class="caution-block">
+        <div class="alert-title">⚠️ CAUTION / 小心</div>
+        <p class="en" style="font-size:0.85rem;margin-bottom:2px;">${block.en}</p>
+        <p class="zh" style="font-size:0.78rem;color:var(--text-chinese);">${block.zh}</p>
+        ${itemsHtml}
+      </div>`;
+    }
+
+    /** 渲染 DANGER 块 */
+    function renderDanger(block) {
+      let itemsHtml = '';
+      if (block.items) {
+        itemsHtml = block.items.map((item, i) =>
+          `<p class="zh" style="margin-top:4px;font-size:0.82rem;">${String.fromCharCode(97+i)}) ${item.en}<br><span style="color:var(--text-chinese);">${item.zh}</span></p>`
+        ).join('');
+      }
+      return `<div class="danger-block">
+        <div class="alert-title">☠️ DANGER / 危险</div>
+        <p class="en" style="font-size:0.85rem;margin-bottom:2px;">${block.en}</p>
+        <p class="zh" style="font-size:0.78rem;color:var(--text-chinese);">${block.zh}</p>
+        ${itemsHtml}
+      </div>`;
+    }
+
+    /** 渲染 NOTICE 块 */
+    function renderNotice(block) {
+      let itemsHtml = '';
+      if (block.items) {
+        itemsHtml = block.items.map((item, i) =>
+          `<p class="zh" style="margin-top:4px;font-size:0.82rem;">${String.fromCharCode(97+i)}) ${item.en}<br><span style="color:var(--text-chinese);">${item.zh}</span></p>`
+        ).join('');
+      }
+      return `<div class="note-block">
+        <div class="alert-title">📌 NOTICE / 注意</div>
+        <p class="en" style="font-size:0.85rem;margin-bottom:2px;">${block.en}</p>
+        <p class="zh" style="font-size:0.78rem;color:var(--text-chinese);">${block.zh}</p>
+        ${itemsHtml}
+      </div>`;
+    }
+
+    /** 渲染表格 */
+    function renderTable(block) {
+      let titleHtml = '';
+      if (block.title) {
+        titleHtml = `<p style="font-family:var(--font-mono);font-size:0.75rem;color:var(--accent);margin-bottom:8px;">${block.title}</p>`;
+      }
+      const thead = `<thead><tr>${block.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>`;
+      const tbody = `<tbody>${block.rows.map(row =>
+        `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`
+      ).join('')}</tbody>`;
+      return `<div class="table-wrapper">${titleHtml}<table class="tech-table">${thead}${tbody}</table></div>`;
+    }
+
+    /** 渲染图片（有真实图片则显示图片，否则显示虚线占位符） */
+    function renderFigure(block) {
+      const imgPath = IMG_CONFIG[block.id];  // 查找是否配置了图片路径
+      if (imgPath) {
+        // 有真实图片：显示图片 + 标题
+        return `<div class="img-figure">
+          <img src="${imgPath}" alt="${block.captionEn || ''}" loading="lazy"
+               onerror="this.parentElement.innerHTML='<div class=\\'img-placeholder\\'><div class=\\'fig-icon\\'>⚠️</div><p style=\\'color:var(--danger);font-size:0.82rem;\\'>图片加载失败<br>${imgPath}</p></div>'">
+          <p class="fig-caption-en">${block.captionEn || ''}</p>
+          <p class="fig-caption-cn">${block.captionCn || ''}</p>
+        </div>`;
+      }
+      // 没有配置图片：显示虚线占位符
+      return `<div class="img-placeholder">
+        <div class="fig-icon">🖼️</div>
+        <div class="fig-number">${block.id ? block.id.toUpperCase().replace('-','. ') : ''}</div>
+        <p class="fig-caption-en">${block.captionEn || ''}</p>
+        <p class="fig-caption-cn">${block.captionCn || ''}</p>
+        <p style="font-size:0.65rem;color:var(--text-secondary);margin-top:6px;">📁 放入图片后，在 IMG_CONFIG 中配置路径即可显示</p>
+      </div>`;
+    }
+
+    /** 渲染步骤列表 */
+    function renderSteps(block) {
+      const items = block.items.map((item, i) =>
+        `<li><span class="en" style="font-size:0.85rem;">${item.en}</span><br><span class="zh" style="color:var(--text-chinese);font-size:0.78rem;">${item.zh}</span></li>`
+      ).join('');
+      return `<ol class="steps-list">${items}</ol>`;
+    }
+
+    /** 渲染无序列表 */
+    function renderList(block) {
+      const items = block.items.map(item =>
+        `<li><span class="en" style="font-size:0.85rem;">${item.en}</span><br><span class="zh" style="color:var(--text-chinese);font-size:0.78rem;">${item.zh}</span></li>`
+      ).join('');
+      return `<ul class="dash-list">${items}</ul>`;
+    }
+
+    /** 渲染交叉引用 */
+    function renderCrossref(block) {
+      return `<p style="font-family:var(--font-mono);font-size:0.78rem;color:var(--accent);margin:6px 0;">>> ${block.en} / ${block.zh}</p>`;
+    }
+
+    /** 内容块分发器：根据 type 调用对应渲染函数 */
+    function renderContentBlock(block) {
+      switch (block.type) {
+        case 'bilingual':  return renderBilingual(block);
+        case 'subheading': return renderSubheading(block);
+        case 'warning':    return renderWarning(block);
+        case 'caution':    return renderCaution(block);
+        case 'danger':     return renderDanger(block);
+        case 'notice':     return renderNotice(block);
+        case 'table':      return renderTable(block);
+        case 'figure':     return renderFigure(block);
+        case 'steps':      return renderSteps(block);
+        case 'list':       return renderList(block);
+        case 'crossref':   return renderCrossref(block);
+        default:           return `<p style="color:var(--danger);">[未知内容类型: ${block.type}]</p>`;
+      }
+    }
+
+    /** 渲染完整内联详情 */
+    function renderDetail(node) {
+      if (!node || !node.content) return '';
+      return node.content.map(block => renderContentBlock(block)).join('');
+    }
+
+    /* ============================================================
+     *  四、卡片与导航
+     * ============================================================ */
+
+    /** 渲染卡片网格 */
+    function renderCards(nodes, level) {
+      const grid = document.getElementById('cardGrid');
+      const isSubLevel = level > 0;
+
+      // 设置网格 CSS 类
+      grid.className = 'card-grid' + (isSubLevel ? ' sub-level' : '');
+
+      if (!nodes || nodes.length === 0) {
+        grid.innerHTML = '';
+        return;
+      }
+
+      grid.innerHTML = nodes.map((node, index) => {
+        const hasChildren = node.children && node.children.length > 0;
+        const isExpanded = currentDetailId === node.id;
+        const cardClass = isExpanded ? 'card card-expanded' : 'card';
+        // stagger 动画延迟
+        const delay = index * 0.06;
+
+        return `<div class="${cardClass}" data-id="${node.id}" style="animation-delay:${delay}s">
+          <div class="card-header">
+            <div class="card-icon">${node.icon || '📄'}</div>
+            <div>
+              <div class="card-title">${node.title} / ${node.titleEn || ''}</div>
+              ${node.pages ? `<div class="card-desc">${node.pages ? '页 ' + node.pages : ''}</div>` : ''}
+            </div>
+          </div>
+          ${node.pages ? `<div class="card-meta"><span class="page-tag">p.${node.pages}</span></div>` : ''}
+          ${hasChildren ? `<span class="arrow">▶</span>` : ''}
+        </div>`;
+      }).join('');
+
+      // 绑定点击事件
+      grid.querySelectorAll('.card').forEach(card => {
+        card.addEventListener('click', function(e) {
+          const id = this.dataset.id;
+          handleCardClick(id);
+        });
+      });
+    }
+
+    /** 处理卡片点击 */
+    function handleCardClick(id) {
+      const node = findNodeById(id);
+      if (!node) return;
+
+      const hasChildren = node.children && node.children.length > 0;
+
+      if (hasChildren) {
+        // 有子节点：进入下一级
+        // 先折叠当前展开的详情
+        collapseDetail();
+        navStack.push(node);
+        updateBreadcrumb();
+        const children = getCurrentChildren();
+        renderCards(children, navStack.length);
+        // 滚动到卡片区
+        document.getElementById('cardGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        // 叶子节点：展开/折叠内联详情
+        toggleDetail(id, node);
+      }
+    }
+
+    /** 展开/折叠内联详情 */
+    function toggleDetail(id, node) {
+      const grid = document.getElementById('cardGrid');
+
+      if (currentDetailId === id) {
+        // 折叠当前展开的详情
+        collapseDetail();
+        return;
+      }
+
+      // 先折叠旧的
+      collapseDetail();
+
+      // 展开新的：先将当前卡片变为展开态
+      const cardEl = grid.querySelector(`.card[data-id="${id}"]`);
+      if (cardEl) {
+        cardEl.classList.add('card-expanded');
+        // 直接在卡片后面插入内联详情（insertAdjacentHTML 在元素外部紧接其后）
+        const detailHtml = `<div class="card-detail-inline" id="detail-${id}">${renderDetail(node)}</div>`;
+        cardEl.insertAdjacentHTML('afterend', detailHtml);
+      }
+
+      currentDetailId = id;
+
+      // 触发淡入动画
+      requestAnimationFrame(() => {
+        const detailEl = document.getElementById(`detail-${id}`);
+        if (detailEl) {
+          detailEl.classList.add('visible');
+        }
+      });
+    }
+
+    /** 折叠详情 */
+    function collapseDetail() {
+      if (!currentDetailId) return;
+      // 移除卡片展开态
+      const cardEl = document.querySelector(`.card[data-id="${currentDetailId}"]`);
+      if (cardEl) {
+        cardEl.classList.remove('card-expanded');
+      }
+      // 直接移除卡片后面紧邻的详情元素
+      const detailEl = document.getElementById(`detail-${currentDetailId}`);
+      if (detailEl) {
+        detailEl.remove();
+      }
+      currentDetailId = null;
+    }
+
+    /** 返回首页 */
+    function goHome() {
+      collapseDetail();
+      navStack = [];
+      updateBreadcrumb();
+      renderCards(MANUAL.chapters, 0);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /** 面包屑导航：跳转到指定层级 */
+    function navigateToLevel(index) {
+      collapseDetail();
+      // index 是面包屑中点击的位置（0=首页, 1=第1级, ...）
+      if (index === 0) {
+        goHome();
+        return;
+      }
+      // 截断 navStack 到指定深度
+      navStack = navStack.slice(0, index);
+      updateBreadcrumb();
+      const children = getCurrentChildren();
+      renderCards(children, navStack.length);
+      document.getElementById('cardGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /** 更新面包屑 */
+    function updateBreadcrumb() {
+      const bc = document.getElementById('breadcrumb');
+      let html = `<span class="crumb" data-level="0">🏠 首页</span>`;
+
+      navStack.forEach((node, i) => {
+        html += `<span class="crumb-sep">›</span>`;
+        const isLast = i === navStack.length - 1;
+        const cls = isLast ? 'crumb active' : 'crumb';
+        html += `<span class="${cls}" data-level="${i + 1}">${node.icon || ''} ${node.title}</span>`;
+      });
+
+      bc.innerHTML = html;
+
+      // 绑定面包屑点击
+      bc.querySelectorAll('.crumb').forEach(crumb => {
+        crumb.addEventListener('click', function() {
+          const level = parseInt(this.dataset.level);
+          navigateToLevel(level);
+        });
+      });
+    }
+
+    /* ============================================================
+     *  五、搜索功能
+     * ============================================================ */
+
+    /** 扁平化所有节点用于搜索 */
+    function flattenNodes(nodes, parentPath) {
+      let result = [];
+      nodes.forEach(node => {
+        const path = parentPath ? `${parentPath} › ${node.title}` : node.title;
+        result.push({
+          id: node.id,
+          title: node.title,
+          titleEn: node.titleEn || '',
+          pages: node.pages || '',
+          path: path,
+          hasChildren: !!(node.children && node.children.length > 0)
+        });
+        if (node.children) {
+          result = result.concat(flattenNodes(node.children, path));
+        }
+      });
+      return result;
+    }
+
+    /** 搜索过滤 */
+    function doSearch(query) {
+      const grid = document.getElementById('cardGrid');
+      const cards = grid.querySelectorAll('.card');
+
+      if (!query || query.trim() === '') {
+        // 清空搜索：恢复当前层级所有卡片
+        cards.forEach(c => c.classList.remove('hidden'));
+        // 移除空状态
+        const emptyState = grid.querySelector('.empty-state');
+        if (emptyState) emptyState.remove();
+        return;
+      }
+
+      const q = query.toLowerCase().trim();
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const id = card.dataset.id;
+        const node = findNodeById(id);
+        if (!node) { card.classList.add('hidden'); return; }
+
+        const matchTitle = node.title && node.title.toLowerCase().includes(q);
+        const matchTitleEn = node.titleEn && node.titleEn.toLowerCase().includes(q);
+        const matchPages = node.pages && node.pages.toLowerCase().includes(q);
+
+        if (matchTitle || matchTitleEn || matchPages) {
+          card.classList.remove('hidden');
+          visibleCount++;
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      // 空结果显示提示
+      const existingEmpty = grid.querySelector('.empty-state');
+      if (visibleCount === 0 && !existingEmpty) {
+        const emptyHtml = `<div class="empty-state" style="grid-column:1/-1;">
+          <div class="empty-icon">🔍</div>
+          <p>未找到匹配 "${query}" 的内容</p>
+          <p style="font-size:0.78rem;">No results matching "${query}"</p>
+        </div>`;
+        grid.insertAdjacentHTML('beforeend', emptyHtml);
+      } else if (visibleCount > 0 && existingEmpty) {
+        existingEmpty.remove();
+      }
+    }
+
+    /* ============================================================
+     *  六、底部快捷栏
+     * ============================================================ */
+
+    /** 快捷导航：根据 action 跳转到对应节点 */
+    function quickNavigate(action) {
+      collapseDetail();
+
+      switch (action) {
+        case 'home':
+          goHome();
+          break;
+        case 'ch4-safety':
+          // 跳转到安全条例
+          navStack = [MANUAL.chapters[3]]; // ch4
+          const safetyNode = findNodeById('s4-2');
+          if (safetyNode) {
+            navStack.push(safetyNode);
+            updateBreadcrumb();
+            renderCards(safetyNode.children || [], navStack.length);
+          }
+          break;
+        case 'ch2':
+          // 跳转到技术参数
+          navStack = [MANUAL.chapters[1]]; // ch2
+          updateBreadcrumb();
+          renderCards(MANUAL.chapters[1].children, 1);
+          break;
+        case 'ch3-components':
+          // 跳转到主要部件
+          navStack = [MANUAL.chapters[2]]; // ch3
+          const compNode = findNodeById('s3-2');
+          if (compNode) {
+            navStack.push(compNode);
+            updateBreadcrumb();
+            renderCards(compNode.children || [], 2);
+          }
+          break;
+        case 'ch4-maintenance':
+          // 跳转到维护计划
+          navStack = [MANUAL.chapters[3]]; // ch4
+          const maintNode = findNodeById('s4-4');
+          if (maintNode) {
+            navStack.push(maintNode);
+            updateBreadcrumb();
+            renderCards([], 1);
+            // 直接展开维护计划详情
+            toggleDetail('s4-4', maintNode);
+          }
+          break;
+      }
+
+      document.getElementById('cardGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /* ============================================================
+     *  七、初始化
+     * ============================================================ */
+    function init() {
+      // 渲染首页
+      renderCards(MANUAL.chapters, 0);
+      updateBreadcrumb();
+
+      // 搜索事件绑定
+      const searchInput = document.getElementById('searchInput');
+      searchInput.addEventListener('input', function(e) {
+        doSearch(this.value);
+      });
+      searchInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          doSearch(this.value);
+        }
+        // Escape 清空搜索
+        if (e.key === 'Escape') {
+          this.value = '';
+          doSearch('');
+          this.blur();
+        }
+      });
+
+      // 底部快捷栏事件绑定
+      document.querySelectorAll('.bottom-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const action = this.dataset.action;
+          quickNavigate(action);
+        });
+      });
+
+      // 键盘快捷键
+      document.addEventListener('keydown', function(e) {
+        // Ctrl/Cmd + K: 聚焦搜索
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+          e.preventDefault();
+          searchInput.focus();
+          searchInput.select();
+        }
+        // Backspace（不在输入框中时）：返回上一级
+        if (e.key === 'Backspace' && document.activeElement !== searchInput && navStack.length > 0) {
+          e.preventDefault();
+          navigateToLevel(navStack.length - 1);
+        }
+        // h 键：返回首页
+        if (e.key === 'h' && document.activeElement !== searchInput) {
+          e.preventDefault();
+          goHome();
+        }
+      });
+
+      console.log('🚀 ANDRITZ PrimeFlow Headbox 交互式操作手册已就绪');
+      console.log('   💡 提示：Ctrl+K 聚焦搜索 | Backspace 返回上级 | H 返回首页');
+    }
+
+    // 启动
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
